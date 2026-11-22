@@ -1,0 +1,158 @@
+{
+  "note": "Provenance for the November 2025 narrative art pass (NIGHT SHIFT). All images generated with Recraft (recraft.ai) under the user's account, using custom style 7041988e-68c9-45c6-96a0-baca6517504b (inked noir comic, recraftv4_1_raster). Character scenes use image_edit with the matching in-game portrait (game-off/art/<name>.webp) as the reference so faces stay recognisable. Shipped files are 960px WebP (target <= 90KB) in game-off/art/.",
+  "style_id": "7041988e-68c9-45c6-96a0-baca6517504b",
+  "credits_spent": {
+    "style_test_earlier": 6,
+    "stills_used": 10,
+    "stills_rejected_variants": 8,
+    "image_edits_10x": 110,
+    "card_cold_guided": 2,
+    "total": 136
+  },
+  "assets": [
+    {
+      "file": "game-off/art/card-cold-guided.webp",
+      "used_in": "night-zero tour — the guided human filing's vignette (fills a previously missing asset)",
+      "tool": "recraft generate_image (text-to-image)",
+      "prompt": "A quiet night scene: a person in a raincoat, seen from the side, slipping a folded paper directly through the brass mail slot of a municipal records office door — hand-delivering it themselves instead of trusting a tray. Warm amber lamp over the door, dark blue night and rain beyond, wet stone steps. Intimate, diligent. No text, no lettering.",
+      "source_url": "https://img.recraft.ai/zu70e369D5dOR6XSVqebxZbEprBMqA2AWMnO9jotXBk/raw:1/plain/abs://prod/images/7b515d4a-f05e-4154-9e44-2c37b6e3359e",
+      "credits": 2
+    },
+    {
+      "file": "game-off/art/open-city.webp",
+      "used_in": "opening story panel 1",
+      "tool": "recraft generate_image (text-to-image)",
+      "prompt": "A rain-soaked city at night seen from a rooftop: dense 1940s-style apartment blocks and an elevated train line. Every rooftop billboard screen shows the same thing: a plain featureless pale teal rectangle of light with a thin horizontal line across it, identical on every screen, cold and impersonal. No faces, no smileys, no emoji, no eyes anywhere. Streets below are empty except one tiny human figure with an umbrella under an amber street lamp. Dark blue-black sky, a few amber windows. Lonely and vast. No text, no lettering.",
+      "source_url": "https://img.recraft.ai/S5_2jsVRRf4KAdZLZPn3fYLXq2WAeFaGEV76nmrxi3s/raw:1/plain/abs://prod/images/7535f5a0-b8f1-4996-b8e2-b26d7096b079",
+      "credits": 2
+    },
+    {
+      "file": "game-off/art/open-mailbox.webp",
+      "used_in": "opening story panel 2",
+      "tool": "recraft generate_image (text-to-image)",
+      "prompt": "Close view of a weathered human hand in a wool coat sleeve slipping a folded handwritten paper into the slot of an old cast-iron street mailbox at night, rain beading on the metal, a warm amber street lamp behind, a wet empty street receding. Intimate, hopeful. No text, no lettering, blank paper.",
+      "source_url": "https://img.recraft.ai/_O2vb9IZMIgLDjOR2Y0yzXTTJCQIB6hyfdlzpTbUaRs/raw:1/plain/abs://prod/images/feb60efa-1bd5-4e59-855b-6447ef816f6a",
+      "credits": 2
+    },
+    {
+      "file": "game-off/art/open-door.webp",
+      "used_in": "opening story panel 3",
+      "tool": "recraft generate_image (text-to-image, earlier style test)",
+      "prompt": "An elderly person in the rain at their own front door, a red light glowing on the lock, door refusing to open (from the approved style test batch).",
+      "source_url": "https://img.recraft.ai/bDkIqRO7TkYwY2BF4nIYxDlk6JdAZfY465sjrkUof8/raw:1/plain/abs://prod/images/b2b4ccb4-5e99-451c-a19c-0fcbb234d418",
+      "credits": 2
+    },
+    {
+      "file": "game-off/art/open-hall.webp",
+      "used_in": "opening story panel 4",
+      "tool": "recraft generate_image (text-to-image, earlier style test)",
+      "prompt": "The records hall: rows of sorting machines around one lamp-lit clerk desk, night (from the approved style test batch).",
+      "source_url": "https://img.recraft.ai/226eKsiLmvuZ2fh9_7sb-PzKekIuLYfbj3U0WYllhtc/raw:1/plain/abs://prod/images/4518ebf6-68f4-482d-96d7-5246a5eed85b",
+      "credits": 2
+    },
+    {
+      "file": "game-off/art/out-mara.webp",
+      "used_in": "between-night panel — MARA wrongly struck",
+      "tool": "recraft image_edit (reference: art/mara.webp)",
+      "prompt": "Same woman as the portrait, before dawn in the rain outside her apartment's front door, still in her flour-dusted apron, exhausted, hand on a door that will not open; small red light on the lock panel.",
+      "source_url": "https://img.recraft.ai/MaC8yVKonw7NdJf0L6fbWUvTvqdeSuOqIU1eld8c4iQ/raw:1/plain/abs://prod/images/35a43f66-f9fc-4a7f-ac9b-2b27fe7c7363",
+      "credits": 11
+    },
+    {
+      "file": "game-off/art/in-mara.webp",
+      "used_in": "between-night panel — MARA kept",
+      "tool": "recraft image_edit (reference: art/mara.webp)",
+      "prompt": "Same woman as the portrait, early morning inside her small bakery kitchen sliding bread into a brick oven, warm amber home, rain on the window.",
+      "source_url": "https://img.recraft.ai/qxDHO5AiE6RtGvkN7RF0LUBtv6VtRfnLDTa0sxu_NOU/raw:1/plain/abs://prod/images/cba6b23b-6e73-4dc2-91f0-5c4ef2da67f8",
+      "credits": 11
+    },
+    {
+      "file": "game-off/art/out-oko.webp",
+      "used_in": "between-night panel — OKO wrongly struck",
+      "tool": "recraft image_edit (reference: art/oko.webp)",
+      "prompt": "Same man as the portrait, at night in the rain at his apartment door, soaked, fishing rod over his shoulder, hand on a door that will not open; red light on the lock panel.",
+      "source_url": "https://img.recraft.ai/6861-MZrSbvK5vUawEXx-mhB03n9x5Lokrtm5Q9kugc/raw:1/plain/abs://prod/images/a13cc019-dbbd-4e63-9624-e4167d5194e6",
+      "credits": 11
+    },
+    {
+      "file": "game-off/art/in-oko.webp",
+      "used_in": "between-night panel — OKO kept",
+      "tool": "recraft image_edit (reference: art/oko.webp)",
+      "prompt": "Same man as the portrait, inside his small warm kitchen at night cleaning a fishing reel, drying gear on the door, kettle steaming, amber light.",
+      "source_url": "https://img.recraft.ai/WvOcmQnaEzPeROF_7CFIVWSfBQoJvxM4i-04gQ_cpog/raw:1/plain/abs://prod/images/8fa04459-969a-4553-a188-7274bdd9e9d9",
+      "credits": 11
+    },
+    {
+      "file": "game-off/art/out-jun.webp",
+      "used_in": "between-night panel — JUN wrongly struck",
+      "tool": "recraft image_edit (reference: art/jun.webp)",
+      "prompt": "Same person as the portrait, late at night in the rain at their apartment door carrying a tote bag and a folded hospital visitor pass, hand on a door that will not open; red light on the lock panel.",
+      "source_url": "https://img.recraft.ai/qL0MJxraFq1aoUEyLoF0Nez2Kb0OY64GLBxDAuOBELI/raw:1/plain/abs://prod/images/676135fc-05e2-475f-b487-c846062c0e0f",
+      "credits": 11
+    },
+    {
+      "file": "game-off/art/in-jun.webp",
+      "used_in": "between-night panel — JUN kept",
+      "tool": "recraft image_edit (reference: art/jun.webp)",
+      "prompt": "Same person as the portrait, inside a small warm flat at night tucking a blanket around an elderly parent asleep in an armchair, two cups of tea, amber light.",
+      "source_url": "https://img.recraft.ai/Nt4297cn-jw_oiDCf0LaIBm1E5XEPXgFdnsu-BLFdgw/raw:1/plain/abs://prod/images/4f535a51-285e-4077-a80e-5ef601fbe023",
+      "credits": 11
+    },
+    {
+      "file": "game-off/art/out-tess.webp",
+      "used_in": "between-night panel — TESS wrongly struck",
+      "tool": "recraft image_edit (reference: art/tess.webp)",
+      "prompt": "Same person as the portrait, at night in the rain at their apartment door holding an umbrella and a paper bag, a little confused, hand on a door that will not open; red light on the lock panel.",
+      "source_url": "https://img.recraft.ai/KaDxY2l7nMGueIyy1YQDxhP921G4kLbP0w7Cunra0Wg/raw:1/plain/abs://prod/images/355edd18-e946-4004-b0f4-4f7f66a37cd0",
+      "credits": 11
+    },
+    {
+      "file": "game-off/art/in-tess.webp",
+      "used_in": "between-night panel — TESS kept",
+      "tool": "recraft image_edit (reference: art/tess.webp)",
+      "prompt": "Same person as the portrait, inside a cosy flat at night dozing in an armchair under a knitted blanket, sleeping cat on their lap, tea and an open book, amber light.",
+      "source_url": "https://img.recraft.ai/_eRHHYJgSKk20Y1-RTSMfp1P-s3JhCvhNv7JMm396V4/raw:1/plain/abs://prod/images/fc92afe3-218a-4785-8fb0-4cd7a4685426",
+      "credits": 11
+    },
+    {
+      "file": "game-off/art/out-vale.webp",
+      "used_in": "between-night panel — VALE wrongly struck",
+      "tool": "recraft image_edit (reference: art/vale.webp)",
+      "prompt": "Same person as the portrait, at night in the rain at their apartment door holding a worn leather satchel of papers, hand on a door that will not open; red light on the lock panel.",
+      "source_url": "https://img.recraft.ai/EG7ppCaijKPY-wKenPQOweG0ZOsuzJFR9od7RPLGAsc/raw:1/plain/abs://prod/images/78af5312-ec58-4e51-b89b-6fe1e1f03d96",
+      "credits": 11
+    },
+    {
+      "file": "game-off/art/in-vale.webp",
+      "used_in": "between-night panel — VALE kept",
+      "tool": "recraft image_edit (reference: art/vale.webp)",
+      "prompt": "Same person as the portrait, inside a small tidy flat at night at a wooden desk with a green banker's lamp, carefully handwriting on a folded paper, cold tea beside them, amber light.",
+      "source_url": "https://img.recraft.ai/_TIrA4hm5GuLcBMe5Cuf324U3Ivocy8RJmfZ9KikQ74/raw:1/plain/abs://prod/images/33f6a30c-1373-46c6-a949-7e67f0b42beb",
+      "credits": 11
+    },
+    {
+      "file": "game-off/art/end-collateral.webp",
+      "used_in": "ending — COLLATERAL",
+      "tool": "recraft generate_image (text-to-image)",
+      "prompt": "A long terraced street at night in rain, low camera down the row: eight identical front doors receding, a tiny glowing RED light on every door lock, a repeating line of red dots reflected on the wet stone. No lamps lit, all windows dark, near-monochrome cold blue except the red dots.",
+      "source_url": "https://img.recraft.ai/Lfg94eezTu_NYZSL64gjeWlSsn70qSpGOBdZ2eoHtrU/raw:1/plain/abs://prod/images/7667c640-868e-4cec-9019-16696a041141",
+      "credits": 2
+    },
+    {
+      "file": "game-off/art/end-belong.webp",
+      "used_in": "ending — THE DAY SHIFT IS AUTOMATED (let it belong)",
+      "tool": "recraft generate_image (text-to-image)",
+      "prompt": "A night clerk's wooden desk at first light: green banker's lamp still on, stamped papers, two steaming coffee mugs side by side — one at an empty chair, one in front of an old boxy computer terminal showing a soft calm glowing oval. Warm sunrise through the window. Gentle, hopeful, a little strange.",
+      "source_url": "https://img.recraft.ai/Xys3XhIAN7pLumXU-hrx5pXvSce7ARHTgrd38cqr5NQ/raw:1/plain/abs://prod/images/15670d3c-7700-4658-b9cf-d9bf02b6b89e",
+      "credits": 2
+    },
+    {
+      "file": "game-off/art/end-cut.webp",
+      "used_in": "ending — three-strike cut / machine flagged",
+      "tool": "recraft generate_image (text-to-image)",
+      "prompt": "Seen from behind at a distance: a tired office clerk in a plain rumpled white shirt with rolled sleeves and braces, no tie, alone on an empty street at dawn, posting one folded paper into a cast-iron street mailbox; cardboard box of desk belongings with a green banker's lamp on the pavement. Pale gold sunrise.",
+      "source_url": "https://img.recraft.ai/TphEMuAnzqIJQliMmkuX3Y88xunb7uxmRvJCGGX1_ag/raw:1/plain/abs://prod/images/4e6453cf-db8e-46d7-bc3d-a6e72bd28bbf",
+      "credits": 2
+    }
+  ]
+}

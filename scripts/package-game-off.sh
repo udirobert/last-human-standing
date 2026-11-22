@@ -52,11 +52,11 @@ zip -r "$ZIP_OUTPUT" \
 
 echo "Created itch.io upload package: $ZIP_OUTPUT ($(du -h "$ZIP_OUTPUT" | cut -f1))"
 
-echo "=== 2b. Checking zip size budget (< 8MB) ==="
+echo "=== 2b. Checking zip size budget (< 12MB) ==="
 ZIP_BYTES=$(stat -f%z "$ZIP_OUTPUT")
-ZIP_BUDGET=$((8 * 1024 * 1024))
+ZIP_BUDGET=$((12 * 1024 * 1024))
 if [ "$ZIP_BYTES" -gt "$ZIP_BUDGET" ]; then
-  echo "FAIL — zip is $((ZIP_BYTES / 1024 / 1024))MB, over the 8MB budget (W6)."
+  echo "FAIL — zip is $((ZIP_BYTES / 1024 / 1024))MB, over the 12MB budget (W6)."
   echo "Trim audio bitrates or art sizes before shipping."
   exit 1
 fi

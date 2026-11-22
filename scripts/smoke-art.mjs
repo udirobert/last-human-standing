@@ -41,8 +41,25 @@ for (const e of MANIFEST) {
 
 // 3: strays
 const known = new Set(MANIFEST.map((e) => `${e.id}.webp`));
+// story-bible art lands in parallel with the code that uses it: these
+// names are allowed (and budget-checked when present) but not required
+const OPTIONAL = new Set([
+  "open-city", "open-mailbox", "open-door", "open-hall",
+  "in-mara", "in-oko", "in-jun", "in-tess", "in-vale",
+  "out-mara", "out-oko", "out-jun", "out-tess", "out-vale",
+  "end-collateral", "end-belong", "end-cut",
+].map((n) => `${n}.webp`));
+let optionalFound = 0;
+for (const n of OPTIONAL) {
+  const p = resolve(ART, n);
+  if (existsSync(p)) {
+    optionalFound++;
+    if (statSync(p).size > BUDGET) bad(`${n} ${(statSync(p).size / 1024).toFixed(0)}KB over budget (250KB)`);
+  }
+}
+if (optionalFound) console.log(`  optional story art present: ${optionalFound}/${OPTIONAL.size}`);
 for (const f of readdirSync(ART)) {
-  if (!known.has(f) && !f.startsWith(".")) bad(`stray file in game-off/art/: ${f}`);
+  if (!known.has(f) && !OPTIONAL.has(f) && !f.startsWith(".")) bad(`stray file in game-off/art/: ${f}`);
 }
 
 // 4: filer portraits the night audit can request

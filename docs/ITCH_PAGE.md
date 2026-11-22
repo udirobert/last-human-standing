@@ -231,7 +231,10 @@ Assets in `docs/itch-assets/` — produced by scripted Chrome runs against
 
 - [ ] **AI Disclosure section filled:** key art / card vignettes are
       generative (MiniMax H3 via fal.ai; Rodin via Hyper3D for the case-file
-      seal) — tag AI-assisted art. The procedural WebAudio score is composed
+      seal; Recraft — custom in-house style — for the opening panels,
+      between-night scenes and ending plates; manifest in
+      `docs/night-shift-art-manifest.json`) — tag AI-assisted art. The
+      procedural WebAudio score is composed
       code and the WeLoveIndies tracks are licensed stock, not AI music —
       exempt, say so in the disclosure note.
 - [ ] **Platform metadata: Web/HTML5 only.** Don't check Windows/macOS/Linux
