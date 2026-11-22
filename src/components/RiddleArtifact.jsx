@@ -18,6 +18,9 @@ const DAY_ARTIFACTS = {
   3: { theme: "bond", name: "Bond Rings", blurb: "Two rings, one cord." },
   4: { theme: "quiet", name: "Silence Bell", blurb: "Rings for no one." },
   5: { theme: "dawn", name: "Dawn Vial", blurb: "Bottled first light." },
+  6: { theme: "hearth", name: "Hearth Mug", blurb: "Still warm. Someone made it for someone." },
+  7: { theme: "lantern", name: "Wayward Lantern", blurb: "It only lights when you're lost." },
+  8: { theme: "enigma", name: "Enigma Box", blurb: "Sixteen moves to open. One to close." },
 };
 
 const MODEL_VIEWER_SRC =

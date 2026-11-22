@@ -10,6 +10,15 @@
 export const MOMENT_W = 1200;
 export const MOMENT_H = 630;
 
+// ARIA phase plates (vendored Fuser art) as the default share-card backdrop
+// when the player has no proof photo: the eliminated get ghost ARIA, the
+// winner gets victorious ARIA. "survive" keeps the solid gradient — the
+// weakened plate reads as a loss.
+const KIND_BACKDROP = {
+  jury: "/assets/aria/ghost.jpg",
+  win: "/assets/aria/victorious.jpg",
+};
+
 const C = {
   blood: "#FF1A1A",
   ash: "#0D0D0D",
@@ -142,10 +151,11 @@ export async function renderMomentCard(kind, data = {}) {
   const originHost = data.originHost || "lasthumanstanding.thisyearnofear.com";
   const accent = kind === "win" ? C.neon : C.amber;
 
+  const backdropSrc = data.photoUrl || KIND_BACKDROP[kind];
   let photo = null;
-  if (data.photoUrl) {
+  if (backdropSrc) {
     try {
-      photo = await loadImage(data.photoUrl);
+      photo = await loadImage(backdropSrc);
     } catch {
       // Fall back to solid backdrop if image fails to load
     }

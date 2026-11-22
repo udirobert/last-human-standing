@@ -1,0 +1,122 @@
+{
+  "source": "fuser.studio canvas (expiring trial credits, Gemini reference still -> Tripo 3D P2 image-to-3d; downloaded, vendored locally)",
+  "generated": "2026-11-17",
+  "assets": [
+    {
+      "id": "hearth-mug",
+      "file": "prop-mug.glb",
+      "optimized_file": "prop-mug-opt.glb",
+      "texture": "embedded (jpeg, 1024px after optimization)",
+      "type": "image-to-3d",
+      "geometry_model": "tripo-p2",
+      "source_still": "prop-mug-ref.jpg",
+      "target_polycount": "n/a (Tripo default)",
+      "triangles": "~25070 after weld+simplify ratio 0.05 (was ~1.5M raw)",
+      "shipped_as": "public/assets/meshy-days/hearth/artifact.glb (DAY_ARTIFACTS[6] in src/components/RiddleArtifact.jsx); prop-mug-ref.jpg vendored as keyart.jpg",
+      "note": "Warm handmade ceramic mug \u2014 day-6 'hearth' specimen. Raw GLB kept at assets/fuser/prop-mug.glb; the -opt variant is what ships."
+    },
+    {
+      "id": "lantern",
+      "file": "artifact-lantern.glb",
+      "source_still": "artifact-lantern-ref.png",
+      "type": "image-to-3d",
+      "geometry_model": "sam-3d-objects",
+      "shipped_as": "public/assets/meshy-days/lantern/ (DAY_ARTIFACTS[7] 'Wayward Lantern' in src/components/RiddleArtifact.jsx); ref vendored as keyart.jpg",
+      "note": "Brass surveyor's lantern. Shipped GLB: 9.7k verts / 19.5k tris, ~1 unit bounds, centered."
+    },
+    {
+      "id": "enigma",
+      "file": "artifact-puzzlebox.glb",
+      "source_still": "artifact-puzzlebox-ref.png",
+      "type": "image-to-3d",
+      "geometry_model": "sam-3d-objects",
+      "shipped_as": "public/assets/meshy-days/enigma/ (DAY_ARTIFACTS[8] 'Enigma Box' in src/components/RiddleArtifact.jsx); ref vendored as keyart.jpg",
+      "note": "Brass mechanical puzzle-box, rotating rings + glyphs. Shipped GLB: 16k verts / 32k tris, ~1 unit bounds, centered."
+    }
+  ],
+  "archive": {
+    "where": "Grove (Lens storage layer) \u2014 immutable ACL, Lens Chain mainnet chain_id 232",
+    "uploaded": "2026-11-22",
+    "note": "Raw sources (assets/fuser/) are gitignored. Every file below is publicly readable at its gateway_url; lens:// URIs resolve on Lens-aware clients.",
+    "files": {
+      "aria-bust.glb": {
+        "uri": "lens://4a81efbbe3d36c6e7e1f852c2366a2e6ace0f2601cb9f02873d0426d85adeb0c",
+        "gateway_url": "https://api.grove.storage/4a81efbbe3d36c6e7e1f852c2366a2e6ace0f2601cb9f02873d0426d85adeb0c",
+        "storage_key": "4a81efbbe3d36c6e7e1f852c2366a2e6ace0f2601cb9f02873d0426d85adeb0c",
+        "status_url": "https://api.grove.storage/status/4a81efbbe3d36c6e7e1f852c2366a2e6ace0f2601cb9f02873d0426d85adeb0c"
+      },
+      "aria-ghost-variant.png": {
+        "uri": "lens://6b2271bb3b51d663e36d51e01a295143c41c3250336e6032845a013bf5a055e8",
+        "gateway_url": "https://api.grove.storage/6b2271bb3b51d663e36d51e01a295143c41c3250336e6032845a013bf5a055e8",
+        "storage_key": "6b2271bb3b51d663e36d51e01a295143c41c3250336e6032845a013bf5a055e8",
+        "status_url": "https://api.grove.storage/status/6b2271bb3b51d663e36d51e01a295143c41c3250336e6032845a013bf5a055e8"
+      },
+      "aria-victorious-i2i.png": {
+        "uri": "lens://9edba5d84abfe32cca36ec2e5a223fceb6884cb7b48223c13d9221081bff4825",
+        "gateway_url": "https://api.grove.storage/9edba5d84abfe32cca36ec2e5a223fceb6884cb7b48223c13d9221081bff4825",
+        "storage_key": "9edba5d84abfe32cca36ec2e5a223fceb6884cb7b48223c13d9221081bff4825",
+        "status_url": "https://api.grove.storage/status/9edba5d84abfe32cca36ec2e5a223fceb6884cb7b48223c13d9221081bff4825"
+      },
+      "aria-weakened-variant.png": {
+        "uri": "lens://dfd041006746e0b40424f605dba8f46c55f4c3e074c14e4535304112662015de",
+        "gateway_url": "https://api.grove.storage/dfd041006746e0b40424f605dba8f46c55f4c3e074c14e4535304112662015de",
+        "storage_key": "dfd041006746e0b40424f605dba8f46c55f4c3e074c14e4535304112662015de",
+        "status_url": "https://api.grove.storage/status/dfd041006746e0b40424f605dba8f46c55f4c3e074c14e4535304112662015de"
+      },
+      "artifact-lantern-ref.png": {
+        "uri": "lens://90eae024f29253b429907ac71d798f0098582a1748cf17f337d07aa638de0581",
+        "gateway_url": "https://api.grove.storage/90eae024f29253b429907ac71d798f0098582a1748cf17f337d07aa638de0581",
+        "storage_key": "90eae024f29253b429907ac71d798f0098582a1748cf17f337d07aa638de0581",
+        "status_url": "https://api.grove.storage/status/90eae024f29253b429907ac71d798f0098582a1748cf17f337d07aa638de0581"
+      },
+      "artifact-lantern.glb": {
+        "uri": "lens://44ae0e1f57910cfa3cd8d02a93a13b9f7ba197fcae8ebaa0e2731503ed1502f0",
+        "gateway_url": "https://api.grove.storage/44ae0e1f57910cfa3cd8d02a93a13b9f7ba197fcae8ebaa0e2731503ed1502f0",
+        "storage_key": "44ae0e1f57910cfa3cd8d02a93a13b9f7ba197fcae8ebaa0e2731503ed1502f0",
+        "status_url": "https://api.grove.storage/status/44ae0e1f57910cfa3cd8d02a93a13b9f7ba197fcae8ebaa0e2731503ed1502f0"
+      },
+      "artifact-puzzlebox-ref.png": {
+        "uri": "lens://88b737413d2c144f9729ade65e8a5631b1b1a5a6e1d4a913febade2e6c691a94",
+        "gateway_url": "https://api.grove.storage/88b737413d2c144f9729ade65e8a5631b1b1a5a6e1d4a913febade2e6c691a94",
+        "storage_key": "88b737413d2c144f9729ade65e8a5631b1b1a5a6e1d4a913febade2e6c691a94",
+        "status_url": "https://api.grove.storage/status/88b737413d2c144f9729ade65e8a5631b1b1a5a6e1d4a913febade2e6c691a94"
+      },
+      "artifact-puzzlebox.glb": {
+        "uri": "lens://6d9ee8d4d3790eded8e19f50a7d2aa1233d197411dd574cfc4c66fbaec68b744",
+        "gateway_url": "https://api.grove.storage/6d9ee8d4d3790eded8e19f50a7d2aa1233d197411dd574cfc4c66fbaec68b744",
+        "storage_key": "6d9ee8d4d3790eded8e19f50a7d2aa1233d197411dd574cfc4c66fbaec68b744",
+        "status_url": "https://api.grove.storage/status/6d9ee8d4d3790eded8e19f50a7d2aa1233d197411dd574cfc4c66fbaec68b744"
+      },
+      "MANIFEST.md": {
+        "uri": "lens://37aa06a1202e7ff5e27b404c4ee51dd74d463bcc8dda1623af13b2b0cbf4f9a1",
+        "gateway_url": "https://api.grove.storage/37aa06a1202e7ff5e27b404c4ee51dd74d463bcc8dda1623af13b2b0cbf4f9a1",
+        "storage_key": "37aa06a1202e7ff5e27b404c4ee51dd74d463bcc8dda1623af13b2b0cbf4f9a1",
+        "status_url": "https://api.grove.storage/status/37aa06a1202e7ff5e27b404c4ee51dd74d463bcc8dda1623af13b2b0cbf4f9a1"
+      },
+      "prop-mug-opt.glb": {
+        "uri": "lens://663f4012bdc7c3b8f7cb5637896ad507b134c866349a8379d432292c65b08a2a",
+        "gateway_url": "https://api.grove.storage/663f4012bdc7c3b8f7cb5637896ad507b134c866349a8379d432292c65b08a2a",
+        "storage_key": "663f4012bdc7c3b8f7cb5637896ad507b134c866349a8379d432292c65b08a2a",
+        "status_url": "https://api.grove.storage/status/663f4012bdc7c3b8f7cb5637896ad507b134c866349a8379d432292c65b08a2a"
+      },
+      "prop-mug-ref.jpg": {
+        "uri": "lens://a506743b85069e8bb435443ec5dceb5d4c40a5e39904bba639a079168c5dae87",
+        "gateway_url": "https://api.grove.storage/a506743b85069e8bb435443ec5dceb5d4c40a5e39904bba639a079168c5dae87",
+        "storage_key": "a506743b85069e8bb435443ec5dceb5d4c40a5e39904bba639a079168c5dae87",
+        "status_url": "https://api.grove.storage/status/a506743b85069e8bb435443ec5dceb5d4c40a5e39904bba639a079168c5dae87"
+      },
+      "prop-mug.glb": {
+        "uri": "lens://0db45685a9f9b390870b8d4cd19c319a66e0111c6557185c1d698b789035d10a",
+        "gateway_url": "https://api.grove.storage/0db45685a9f9b390870b8d4cd19c319a66e0111c6557185c1d698b789035d10a",
+        "storage_key": "0db45685a9f9b390870b8d4cd19c319a66e0111c6557185c1d698b789035d10a",
+        "status_url": "https://api.grove.storage/status/0db45685a9f9b390870b8d4cd19c319a66e0111c6557185c1d698b789035d10a"
+      },
+      "trophy-tier-ladder.png": {
+        "uri": "lens://053622c9e75ea9a71341f6a555dcace7cbdbeb0ac150338ff4fb89b7d0cf2892",
+        "gateway_url": "https://api.grove.storage/053622c9e75ea9a71341f6a555dcace7cbdbeb0ac150338ff4fb89b7d0cf2892",
+        "storage_key": "053622c9e75ea9a71341f6a555dcace7cbdbeb0ac150338ff4fb89b7d0cf2892",
+        "status_url": "https://api.grove.storage/status/053622c9e75ea9a71341f6a555dcace7cbdbeb0ac150338ff4fb89b7d0cf2892"
+      }
+    }
+  }
+}

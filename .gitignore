@@ -76,6 +76,9 @@ supabase/.env
 .env.backup
 exhibition/photos/
 
+# Fuser raw generation sources — archived on Grove (see docs/promo-assets/fuser/manifest.json)
+/assets/
+
 .codex/
 .gemini/
 

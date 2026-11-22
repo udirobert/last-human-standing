@@ -102,6 +102,9 @@ const DAY_KEYART = {
   3: "/assets/meshy-days/bond/keyart.jpg",
   4: "/assets/meshy-days/quiet/keyart.jpg",
   5: "/assets/meshy-days/dawn/keyart.jpg",
+  6: "/assets/meshy-days/hearth/keyart.jpg",
+  7: "/assets/meshy-days/lantern/keyart.jpg",
+  8: "/assets/meshy-days/enigma/keyart.jpg",
 };
 
 export default function AmbientBackdrop({
