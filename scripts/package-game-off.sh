@@ -12,6 +12,9 @@ ZIP_OUTPUT="$ROOT_DIR/dist/night-shift-itch.zip"
 echo "=== 1. Verifying Game Logic & Determinism ==="
 node "$GAME_DIR/test-logic.mjs"
 
+echo "=== 1a. Verifying the Deduction (tell classes, grounds, bot players) ==="
+node "$GAME_DIR/test-deduction.mjs"
+
 echo "=== 1b. Verifying Cold-Open Onboarding Flow ==="
 node "$GAME_DIR/test-cold-open.mjs"
 

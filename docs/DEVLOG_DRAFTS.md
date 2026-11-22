@@ -5,115 +5,151 @@ bracketed bits are the only fill-in before publishing. Voice: builder's
 notebook, numbers included, no hype words. itch feeds reward process posts —
 these double as design documentation.
 
----
+> **2026-11-15:** rewritten for the rebuilt spine — the day rule-deduction
+> is out of the core; the game is "spot the machine on the postmark," the
+> opening is a three-beat night zero, and the licensed jazz loops in-game.
+> The old drafts (amendment trailer, liar-day session) described deleted
+> systems and were retired.
 
-## D1 — "I proved my deduction game fair with code" (post any time)
-
-> A deduction game lives or dies on one promise: that a sound reader never
-> strikes. Playtesters can tell you when a puzzle feels unfair, but they
-> can't tell you whether it's unfair — so I built the playtester as code
-> first, humans second.
->
-> `audit-deduction.mjs` deals 300 seeded dockets per day and asks what a
-> perfect logician could conclude from the stamps alone. It checks every
-> plausible wrong theory — every single-criterion rule, every pair — and
-> reports three numbers per day: how often the truth is uniquely pinned,
-> how often a *harmful one-word* wrong rule has full docket support, and
-> whether the liar day's fog actually covers anything.
->
-> The headline: HARMFUL ONE-WORD theories: 0% on all five days, across 1,500
-> deals. No docket I've generated supports a wrong one-word rule that could
-> bait a strike. What remains is honest fog — refinements of the truth that
-> always file safe, and widenings onto values the docket never shows you
-> (you'd have to invent them unprompted).
->
-> The audit also changed the game. Early runs showed the SUS picker ignoring
-> rows that kill the docket's own suggested theories, so `deal()` now scores
-> SUS candidates kills-first: rows carrying the precedents' shared
-> incidental tags get picked first, because a truth-failing row *with* the
-> tag is what kills the wrong theory. Day-2 bait rate went 12% → 5% with
-> zero invariant changes (`test-logic`, 2,000 seeds per day, still ALL PASS).
->
-> Two things I tried that failed, so you don't have to: exact-profile
-> "mirror" rows (my 24-card pool almost never contains twins, and forcing
-> them displaced broad coverage — bait rate got *worse*), and dealing the
-> hand before the docket (starved the liar pools and turned the test suite
-> red). The audit caught both within minutes. That's the real argument for
-> this workflow: the loop from hypothesis to verdict is seconds, not
-> playtest sessions.
->
-> Next: the human half. A perfect logician isn't the player — I'm running
-> one observed fresh-player session this week ([link to D3]), because the
-> audit can't tell me whether the *riddle* teaches what the docket proves.
+> **2026-11-22:** the tell system was rebuilt again (excuse rule, nightly
+> tell classes, new face each night) and the card became paper. Drafts
+> below that describe "too clean" / one face all week are stale in those
+> details; D0 is the new one to post first.
 
 ---
 
-## D2 — "The amendment is the trailer" (post ~5 days after D1)
+## D0 — "My deduction game was a lookup table" (post first)
 
-> The brief for NIGHT SHIFT's mid-game twist was one sentence: the rule can
-> change mid-shift. The implementation took an evening. Making it *land*
-> took a week, and the whole thing is DOM, CSS, and WebAudio — no assets,
-> works from `file://`.
+> A week before the deadline I asked for a cold review of NIGHT SHIFT and
+> got one sentence back that I couldn't argue with: the game is solved
+> after the tutorial. The machine's tell was always one of four strings —
+> `3ms`, `GATE 0`, zero relays, a receipt before the post — and no human
+> ever produced any of them. Twenty-five stamps of looking for a known
+> string. Worse, it wore the same face all week, so after the first catch
+> you knew who it was.
 >
-> The sequence, beat by beat: a two-tone klaxon (square waves at 440/330Hz,
-> six hits), the desk lamp flickers (a 120ms stepped brightness pulse on the
-> frame), the night music ducks to near-silence, the old rule chips get
-> struck through **one at a time** (350ms apart, a tick each), the new chips
-> flash in — and then the gut-punch: the case you *just judged* replayed
-> under the new rule. "Park bench would now FAIL — you stamped it HUMAN."
-> The drama isn't the new rule. It's watching your read of the earlier cases
-> die.
+> The fix was one rule: **every human oddity has a reason written on the
+> paper. The machine's doesn't.** Now a person can file with zero relays —
+> and the clerk's note says "hand-delivered". The machine files the same
+> zero with an ordinary note. Then it shifts: night three its postmark is
+> ordinary but contradicts the card; night four it repeats a number from
+> its own file. And it wears a different colleague every night.
 >
-> Three rules I kept coming back to, all stolen fair and square:
+> To prove I wasn't fooling myself I wrote three bots and ran 2,000
+> seeded weeks. The one that reads the rules catches it every night. The
+> one that scans for odd strings — the old winning strategy — is cut
+> every single week. So is the one that stamps everything HUMAN.
 >
-> 1. **Vlambeer: feel is built one small decision at a time.** The stamp
->    lands with a screen-shake, a low sine-drop thud, and a 120ms hitstop —
->    visual first, sound 120ms later, so the desk *answers* the stamp. Zero
->    mechanical changes, completely different weight.
-> 2. **GameDesign.gg's juice glossary warning: juice is an amplifier, and
->    past a threshold it's noise.** My fact rows carry the actual puzzle
->    information, so the shake, the red/green room wash, and the flicker
->    never touch them. Feedback lives on the frame and the stamp; data
->    stays still.
-> 3. **Obra Dinn's lesson about verifiers:** players optimize the verifier,
->    not the mystery. So the verifier performs. The crowd tally is honestly
->    derived from the docket (it believes the clerical error too), and ARIA
->    overrules it. The staged line-by-line reveal, the ledger sentence
->    under the stamp — the ceremony *is* the anti-fishing design.
+> [screenshot: two paper cards, same RELAYS 0, different notes]
+
+---
+
+## D1 — "Ten strangers deleted my game in ninety seconds" (post any time)
+
+> I ran the opening past ten people who didn't know me. Ten of ten were
+> gone before the second screen finished loading. The second page asked
+> them to judge a filing as HUMAN or SUS with a memo overlay, an
+> instruction bar, a dozen chips and counters — and zero explanation of
+> why any of it mattered. One of them said the sentence I now keep above
+> my desk: "I have absolutely no idea why I am being asked if someone is
+> human or sus."
 >
-> The whole amendment is skippable (click/key), because ceremony without
-> consent is a cutscene. Total added weight: ~60 lines of game code, ~15 of
-> CSS, one `<span>` for the ghost line.
+> Here's the embarrassing part: I had already done six rounds of copy
+> polish on that screen. Every round made the words better and the churn
+> identical. The problem was never the words. It was that the game asked
+> for a verdict before it had given a premise, stakes, or a single face
+> to care about.
+>
+> So the opening is three screens now, one thing per screen, all
+> skippable. First: five faces and one sentence — one of these filers is
+> a machine that wants to be filed as human; only the postmark says
+> otherwise. Second: the wrongness itself — a person's postmark and the
+> machine's laid side by side, five aligned rows; hers is late, damp,
+> routed through the world, its is perfect, and perfect is the tell.
+> Third: one filing on your desk, the stamp, the tell, the catch. Then
+> — and only then — the week starts asking you to do it five times a
+> night, alone, with strikes.
+>
+> Night zero also forgives: a wrong pick re-asks instead of punishing,
+> and waving the machine through costs nothing. The desk teaches before
+> it tests. The test suite for that opening is 36 checks long, including
+> one that fails if the machine ever speaks before you've caught it —
+> prose was leaking the answer on the card faces, and no playtester ever
+> told me. Code told me.
+
+---
+
+## D2 — "The postmark is the only testimony" (post ~5 days after D1)
+
+> Every design rule in NIGHT SHIFT comes from one sentence the game says
+> to itself: *the postmark is the only testimony.* Everything else on a
+> card — the photo, the claim, the clerk's marginal note — is texture,
+> drawn from the same pool for every filer, so none of it can hold an
+> accusation. Four fields, printed identically for everyone, nothing
+> flagged: LATENCY, ORIGIN, RELAYS, RECEIPT. Humans file messy. The
+> machine files perfect. The whole skill of the game is noticing that
+> *too clean to be a person* is a smell you can learn in one minute.
+>
+> The rules that fell out of that sentence:
+>
+> 1. **Stakes are symmetric.** Stamp the machine HUMAN and the mark
+>    lands on your counter, not its file. Accuse a person on grounds
+>    that don't hold and the hunch is a wrong stamp, struck through.
+>    Three wrong stamps, either direction, and the desk cuts you.
+> 2. **SUS needs grounds.** The desk asks which field read wrong. Point
+>    at a real tell and the catch is yours, circled in red grease
+>    pencil. The grounds row looks identical on every case — it can't
+>    become a tell itself.
+> 3. **The tells shift.** Same face all week, but two obvious tells on
+>    night one, one impossible field by night five — while the humans'
+>    packets tidy up around it, so by the end you're smelling *relative*
+>    cleanliness, not absolute. The machine learns; the wire just keeps
+>    score.
+> 4. **The machine is lonely, not evil.** It says nothing until you
+>    catch it. When it finally speaks, midweek, it's administrative and
+>    almost pleading — and the finale asks the question no rule could:
+>    you *can* cut it. You can also let it belong.
+>
+> The verification for all this is code, not vibes: 10,000 seeded deals,
+> 300 generated overtime weeks, 2,000 finale seeds, determinism asserted
+> everywhere — and a 12-seed finale check that exactly one clause ever
+> cuts only the machine, with all three endings reachable. Fair is a
+> test that passes, not a claim.
 
 ---
 
 ## D3 — "One fresh player, pre-registered" (post before the session)
 
-> The audit proves the dockets are fair. It can't prove they're *readable*.
-> So: one observed fresh-player session, thinking aloud, and I'm writing
-> down what would change my mind before it happens.
+> The audit suites prove the dockets are fair. They can't prove the
+> first minute *retains* — and I have the receipts that this is the
+> thing that kills: ten of ten strangers churned on the old opening.
+> So: one observed fresh-player session on the new one, thinking aloud,
+> and I'm writing down what would change my mind before it happens.
 >
-> **The protocol** (full version in `docs/PLAYTEST.md`): 60 minutes, days
-> 1–2 blind, no hints unless stuck 5+ minutes. I'm watching for four
-> things, in order:
+> **The protocol** (full version in `docs/PLAYTEST.md`): 60 minutes,
+> night zero untouched, no hints unless stuck 5+ minutes. I'm watching
+> for four things, in order:
 >
-> 1. **Day-1 filing time and cited row.** If they file in under a minute
->    citing a precedent row, the tutorial teaches. If they file fast on a
->    *vibe*, the riddle is doing the work and the docket is decoration —
->    that's a redesign flag.
-> 2. **The liar day.** Do they spot the odd row unprompted, or file past
->    it? Spotted = the outvoted-by-two structure works. Filed-past = the
->    clerical-error surfacing needs help (flag pulse? ARIA aside?).
-> 3. **The amendment.** Surprise is failure; dread is success. If the
->    banner reads as a gotcha, the telegraph line needs to move earlier.
-> 4. **The contested stamp.** Can they paraphrase the double-or-nothing
->    rule after one night? If not, the inline tag is decoration.
+> 1. **Time to first stamp, and whether they skip.** If they skip past
+>    the five faces before the premise lands, the skippable intro is
+>    skipping the *point*, not the wait.
+> 2. **The beat-2 sentence.** When the two postmarks appear side by
+>    side, what do they say? If the word "perfect" or "clean" comes out
+>    of their mouth unprompted, the contrast teaches. Anything else
+>    means the alignment is decoration.
+> 3. **The first catch.** Reason, guess, or "no grounds"? One real tell
+>    pointed at with a sentence attached = the whole game just proved
+>    itself.
+> 4. **Night 1, stakes check.** After training wheels come off: do they
+>    hesitate before HUMAN? Do they treat a strike as the desk teaching
+>    them, or as noise?
 >
-> **What changes on what evidence:** a wrong-theory filing caused by a
-> docket row (not a guess) → that row's shape goes into the audit as a new
-> confuser family and the deal gets a killer for it. Confusion about the
-> night clock or oath → copy fix, same day. Anything else → voting-month
-> patch notes, post-jam milestone.
+> **What changes on what evidence:** confusion at the five faces →
+> tighten the premise line (never add elements). Beat 2 read as noise →
+> re-check the compare-strip alignment and bold the impossible cell.
+> A guessed first catch → the two-tell night zero is too subtle, check
+> what actually rendered. "Still don't know what the game is" at night
+> 1 → the tray summary line, same day.
 >
-> Results in the next devlog, whatever they are. If the player breezes it,
+> Results in the next devlog, whatever they are. If they breeze it,
 > I'll say so — a test you can't fail isn't a test.

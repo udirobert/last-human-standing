@@ -96,7 +96,7 @@ The rule of thumb now applies one layer up: if a player can't *see* what just ha
 ## Scope & Architecture
 
 - **Tech**: vanilla JS + DOM + WebAudio, no build step, works from `file://`. `game-off/{index.html,style.css,game.js,logic.js,riddles.js,test-logic.mjs}` — extracted to standalone public repo via `scripts/package-game-off.sh`. The paper UI is inline SVG + CSS (night desk title, ARIA's terminal head, rubber stamps, seals); the room behind it is painted key art in `game-off/art/` (MiniMax H3 via fal.ai), crossfaded per shift with the SVG scene as fallback if an image fails.
-- **Audio**: all composed at runtime in WebAudio — an eight-bar noir chart (76 bpm swung: upright bass, charleston piano, brushes, muted horn) with per-phase arrangements, a horn sting on a catch, plus the atmospheric bed (sub-bass drone, tape hiss, reactive VALE tritone dissonance) and the rain/thunder weather layer. No audio files; `file://` and the itch embed hear the same score. `M` toggles mute.
+- **Audio**: licensed WeLoveIndies jazz loops in-game — "Manhattan Lounge" under the whole shift, "Blue In Green" once at dawn — with composed WebAudio (`score.js`) carrying the punctuation only: the horn sting and chord on a catch, the resolve chord at dawn, plus the whisper-quiet room bed (sub-bass, vinyl crackle) and the rain/thunder weather layer. A skippable WeLoveIndies intro tag plays on first load (license condition). `M` toggles mute. (The full procedural chart was the pre-2026-11-15 design — see the retention-rebuild entry at the bottom of this log.)
 - **Data & Verification**: Case data lives in `riddles.js`, deal/verdict rules in `logic.js` (pure, node-testable). `test-logic.mjs` verifies 2,000 seeds per day with 100% determinism.
 
 ## Milestones (Updated 2026-11-12 — Jam-Winning Overhaul)
@@ -687,3 +687,124 @@ jargon with no clear action.
 Verified: `test-cold-open.mjs` 34 checks (memo says what the game is +
 what to do; updated instr assertions) — ALL PASS · `test-logic.mjs` ALL
 PASS · `node --check` clean on game.js + score.js.
+
+## Retention rebuild — the 3-beat cold open + licensed jazz in-game (2026-11-15, later)
+
+The churn verdict that ended the copy-polish era: **10 of 10 strangers
+left during the first two pages** (title + the memo-wall tray), and the
+owner's own readout matched — "I have absolutely no idea why I am being
+asked if someone is human or sus… no emotional investment, no stakes…
+super confusing and not that fun," plus "the music is still that weird
+humming thing, not the jazz we discussed." Screenshots of the old pages
+are kept as evidence: `docs/churn-1-title.png`, `docs/churn-2-memo.png`.
+Six prior copy-polish rounds had failed because the problem was
+structural: page 2 asked for a judgment with a dozen competing elements,
+zero premise, zero stakes. This pass supersedes the W2 cold-open and the
+"Final design" tray description above.
+
+Four fork decisions locked with the owner (2026-11-15):
+
+1. **Core**: detective hook, machine payoff — "you're the one clerk who
+   can read what the wire can't." Competence + dread; the machine's
+   loneliness lands midweek and in the finale.
+2. **Opening**: a 3-beat intro — meet the desk (five faces), see the
+   wrongness (a human postmark beside an impossible one), make your
+   first catch (stamp it, circle the tell). One thing per screen,
+   skippable.
+3. **Music**: **licensed track in-game** — loop the WeLoveIndies
+   title.mp3 during play; the synth carries stings only.
+4. **Verbs**: keep HUMAN/SUS — the wall and the missing premise were the
+   problem, not the words.
+
+What shipped:
+
+- **3-beat night zero.** `startColdOpen()` replaces the tray wall:
+  beat 1 **NIGHT 0 — THE DESK** (five portraits in `#briefFaces`, premise
+  line, ARIA's detective hook); beat 2 **NIGHT 0 — THE POSTMARK**
+  (`coldBeatCompareHTML` — coldRef human vs the machine's strip, 5
+  aligned rows, "perfect is the tell", faces hidden); beat 3 the single
+  case arrives with live verbs. `G.coldBeat` persists through
+  save/resume. Teaching grace: a wrong flag field re-asks (no
+  resolution, no strike), a SUS-catch miss uses soft ARIA copy, a
+  wave-through in night zero costs no strike, and night-zero loss
+  reasons say "night zero forgives it."
+- **Title trimmed to one read.** The 3-step pills and shift-ledger
+  ticker are gone; kicker "spot the machine — a thriller in five night
+  shifts"; sub "One of the five is a machine. Only the postmark gives it
+  away — and you're the only clerk who can read it."; legend keeps
+  stakes + `?` handbook; the WeLoveIndies credit stays (license).
+- **The hum is dead.** The 55Hz drone in `initAmbient()` ran always-on
+  at 0.035 under master 0.11 — the "weird humming thing" churn
+  complaint, verified in code (the old "mp3 fallback only" comment was
+  false). Drone → 0.006; score bus 0.5 → 0.7 with duck raised to 0.22;
+  synth voices lifted (piano 0.05→0.11, horn 0.075→0.16, etc.).
+- **Licensed jazz in-game.** `clockIn()` no longer stops the licensed
+  loop; `applyScore()` plays `title.mp3` on loop through every non-dawn
+  phase (no synth chart in-game); `musicDuck` ducks the licensed track
+  too; day-brief/day-deal synth calls removed; `endGame` keeps only the
+  dawn resolve chord. `score.js` header now states the synth's real
+  job: stings + resolve only.
+- **The machine lost its narrator privileges.** `renderCase` no longer
+  prints `valeLine`/`VALE_ARC` prose on the card face (a second
+  untrained tell — self-identifying "I measured it" lines); its first
+  spoken word arrives after the catch, appended to the verdict, and as
+  the quiet line in the nightly summary. `COLD_BOT_CARD.argument` is
+  mundane human voice ("Somebody left the light on over the atlases").
+  The "ARIA's rule: indoors" chips — leftovers from the deleted day
+  game — are gone from night cards (`renderNightOrder`: "THE DESK — the
+  postmark is the only testimony").
+- **Tests.** `test-cold-open.mjs` rewritten for the 3-beat flow (36
+  checks: title trim, each beat, both grace paths, the catch, machine
+  silence, night-1 handoff; matchMedia returns reduced-motion so the
+  typewriter can't race). The night-zero wrong-field check picks a
+  field outside *all* seeded tells (night zero leaks two). Overtime and
+  week tests fixed for a real race: straggler `later(nextCase, 1750)`
+  auto-advance timers — `clearLater()` before forcing each case.
+  `test-overtime.mjs` passed 4 consecutive runs after the fix.
+
+Verified: `test-cold-open` 36 · `test-night` 18 · `test-week` 33 ·
+`test-finale` 88 · `test-overtime` 21 · `test-logic` ALL PASS (10k
+seeds + 300 OT weeks + 2k finale rotation) · `audit-deduction` 0%
+one-word-harmful all days · zero JS errors · packager gate green
+(zip 7.0MB < 8MB budget, standalone repo committed) · the six opening
+frames screenshot-verified as one-thing-per-screen
+(`docs/newopen-0-title.png` … `newopen-5-catch.png`).
+
+Still open before freeze (owner): **ear-check the licensed mix** (I can
+measure gain staging, not hear it), **one friend through the new
+opening**, then **publish to itch early** (decided 2026-11-15: friend
+test → publish within a day or two → use the remaining runway as
+feedback cycles, not polish cycles).
+
+
+## Deduction rebuild + delight pass (2026-11-22)
+
+A fresh review of the Nov 15 build found the core decision was a lookup
+(four fixed impossible strings no human ever produced; one face all
+week), plus a self-contradicting teaching screen, tell leaks (lamp
+flicker, fixed card tilt), a cluttered audit screen and stale finale
+vocabulary. Rebuilt in one day; design and proof are recorded in
+`SPOT_THE_MACHINE.md` ("Deduction rebuild", "Delight + intuitiveness
+pass"). Summary:
+
+- **Rule:** a person's oddity has a reason written on the paper; the
+  machine's doesn't. Tell class shifts nightly (odd → unexcused →
+  contradiction → repeat → any); new face every night; its file (`F`).
+- **Presentation:** paper card, circle-then-stamp, shown verdicts
+  (unmask / desk's ring / note connector), CRT wire + file, tally
+  summary, one memo line per night.
+- **Other:** VALE repainted as an ordinary clerk; Machine's Shift
+  unlocks on any ending; loop slows on nights 4–5 and fades for the
+  finale; finale ledger uses the week's vocabulary.
+- **Proof:** new `test-deduction.mjs` (2000 seeded weeks: one grounded
+  filing per night; rule-reader 5/5 with no strikes; string-scanner and
+  always-HUMAN bots cut every week; seat position uniform). All suites
+  green; full weeks played at 1280×800 and 390×780 with zero console
+  errors.
+- **Freeze moved to Nov 26.**
+
+Still open (owner): ear-check the mix (nights 4–5 tape sag, finale fade);
+friend + stranger playtests on this build (`PLAYTEST.md`) — the open
+question is whether one memo line per night teaches each new tell class;
+re-capture every screenshot, the cover and the GIF (`ITCH_PAGE.md`);
+trailer; itch page; publish.

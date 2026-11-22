@@ -178,3 +178,103 @@ the machine?* Postmark is the star.
   to endgame secrets or remove.
 - **S6 — Itch page + tagline + media-kit copy** around the postmark.
 - **S7 — Repackage, tripwire, human-stranger playtest** (the real gate).
+
+## Status (2026-11-15 — after the retention rebuild)
+
+The spine is shipped and gate-green. Where the execution order actually
+landed:
+
+- **S1 done** — the audit asks one question; the standing order line is
+  "THE DESK — the postmark is the only testimony" (the old "ARIA's rule"
+  chips are gone from night cards).
+- **S2 folded into the cut** — the day phase is out of the core week
+  entirely (see "Committed decisions"); overtime keeps its deduction
+  days, verified by `audit-deduction.mjs` + `test-overtime.mjs`.
+- **S3 done (2026-11-15, the retention rebuild)** — onboarding is now a
+  **three-beat cold open**, driven by churn data (10/10 strangers left
+  on the old memo-wall tray; the owner's own read: "no idea why I'm
+  asked if someone is human or sus, no emotional investment, no
+  stakes"). One thing per screen, skippable: **(1) THE DESK** — five
+  faces + the premise (a machine wants in; the postmark says otherwise);
+  **(2) THE POSTMARK** — a person's strip beside the machine's, five
+  aligned rows, "perfect is the tell"; **(3) THE CATCH** — one filing,
+  stamp SUS, circle the tell. Night-zero grace: a wrong field re-asks,
+  a wave-through costs no strike. The machine speaks only after it's
+  caught (its prose is off the card faces). Title trimmed to one read:
+  kicker "spot the machine — a thriller in five night shifts", no
+  pills, no ticker.
+- **S4 done** — the belong finale (88 checks, all three endings × 12
+  seeds).
+- **S5 done** — overtime/machine shift are endgame extras off the spine.
+- **S6 partial** — `ITCH_PAGE.md` copy matches the spine but predates the
+  3-beat intro and the title trim; re-verify against the shipped title
+  copy before publishing.
+- **S7 open** — all suites + the packager gate pass (cold-open 36 ·
+  night 18 · week 33 · finale 88 · overtime 21 · logic soak ALL PASS);
+  the **human-stranger playtest is the remaining gate** — first on one
+  friend, then early itch publishing for real churn data (owner
+  decision, 2026-11-15).
+
+**Music (locked 2026-11-15):** the licensed WeLoveIndies jazz now loops
+**in-game** (title → night zero → every audit, unducked; "Blue In Green"
+at dawn), not just on the title. The procedural synth is stings only —
+catch sting, dawn resolve — and the 55Hz room drone sits at 0.006 (the
+"weird hum" churn complaint was the always-on drone at 0.035, now
+verified fixed by mix math; **the owner still owes it an ear check**).
+
+## Deduction rebuild (2026-11-22)
+
+A review of the Nov 15 build found the catch was a lookup: the machine's
+tell was always one of four fixed impossible strings that no human ever
+produced, and the machine kept one face all week, so after night one the
+player knew who it was. Rebuilt:
+
+- **The rule:** every human oddity has an excuse written on the paper
+  (the clerk's note); the machine's doesn't. The whole card is now
+  evidence — note, in/out, filed time.
+- **The tell class shifts nightly:** N1 odd · N2 unexcused (a person
+  carries an excused oddity) · N3 contradiction (origin vs in/out, or a
+  receipt before the filing) · N4 repeat (a latency already in its file)
+  · N5 any, with a mismatched-excuse trap.
+- **A new face every night;** the colleague it wears never files. Night
+  zero and the finale keep the seeded culprit.
+- **Its file** (`F`): every postmark it has filed, kept by the desk.
+- **Leaks removed:** lamp flicker on the machine's arrival, its fixed
+  tilt/clean drop, the "identical to previous filing" hint.
+- **Proof** (`test-deduction.mjs`, 2000 seeds): exactly one filing per
+  night has valid grounds; a rule-reading bot catches 5/5 every week with
+  no strikes; a string-scanning bot and an always-HUMAN bot are cut every
+  week.
+- Also: screen decluttered (wire + file in a side column / drawers, the
+  night memo is the instruction), finale ledger moved to the same
+  vocabulary, VALE's portrait repainted as an ordinary clerk, Machine's
+  Shift unlocks on any ending, loop slows on nights 4–5.
+
+**Still open (owner):** ear-check the audio, the friend + stranger
+playtests on this build, re-capture all media, publish.
+
+## Delight + intuitiveness pass (2026-11-22, later)
+
+Owner brief: less verbosity, more flair and fun.
+
+- **Paper card:** the filing is cream paper on the dark desk; the
+  clerk's note is a taped yellow slip (it is evidence now, so it is
+  legible); the postmark is a tear-off stub headed `POSTMARK · filed …`;
+  the four fact rows became one line of chips.
+- **Circle, then stamp:** click a postmark field or press `1`–`4` to ring
+  it; `SUS · FIELD` accuses on it in one stamp. The old ask-after-SUS
+  flow remains when nothing is circled.
+- **Shown, not told:** a catch unmasks the ID photo (`IT WORE …`); a
+  wave-through gets the desk's red ring on the missed field; accusing an
+  excused person draws a line from the note to the field. Verdicts are
+  one clause.
+- **One voice at a time:** one short memo per night, no generic
+  instruction on real nights, ARIA only reacts (one sentence), wire
+  lines are glyph-short, tooltips print on a hint line under the stamps.
+- **The wire is the CRT:** log and file render as phosphor text over the
+  painted monitor (drawers on narrow screens).
+- **Summary is a tally:** five stamped portraits, the machine unmasking
+  last, points counting up, one line of its voice.
+
+Suites after the pass: deduction ALL PASS (2000 seeds) · cold-open 41 ·
+night 34 · week 33 · finale 112 · overtime 21 · logic ALL PASS.

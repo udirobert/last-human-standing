@@ -1,67 +1,92 @@
 # NIGHT SHIFT — fresh-player protocol (60 minutes, one observer)
 
-The single highest-leverage hour left. The audit proves fairness; this
-proves readability. Run on a local build or the secret-URL page — never
-the public page (spoilers). Record the screen + audio with consent.
+The single highest-leverage hour left. The audit suites prove fairness;
+this proves the thing that killed the last build: **retention of the
+first minute.** Run on a local build — never the public page (spoilers).
+Record the screen + audio with consent. The 10/10 churn result that
+triggered the 3-beat rebuild was found exactly this way.
+
+## What this build must prove
+
+The old opening lost 10/10 strangers: no premise, no stakes, a wall of
+12 competing elements. The rebuilt opening (see `SPOT_THE_MACHINE.md`,
+"Status") is three beats, one thing per screen: the desk (five faces +
+premise) → the postmark (human vs machine, side by side) → the catch
+(stamp SUS, circle the tell). This protocol checks whether that bet
+paid off — and whether night 1 holds once the training wheels come off.
 
 ## Setup (5 min)
 
-- Clean profile, game open at the title screen. Observer shares screen-read
-  duty: silent except for hints (below) and time checks.
+- Clean profile (no save, no clerk's record), game open at the title
+  screen. Observer shares screen-read duty: silent except for hints
+  (below) and time checks.
 - Say exactly this: "Play as far as you can. Think aloud — every guess,
   every reread, say it. There are no wrong observations, only data."
 - Do NOT explain rules, theme, or structure. Deflect questions with
   "what does the screen tell you?"
+- Note whether they skip any intro beat, and *when* — a skip before the
+  premise lands is a red flag, not a feature.
 
 ## Tasks (40 min)
 
-1. **Days 1–2, blind.** No hints unless stuck 5+ minutes on one screen.
-   A hint is a question, never an answer ("which rows agree with each
-   other?", "what do the two HUMAN stamps have in common?").
-2. **Night 2+ if reached.** Let the amendment land untouched. Do not
-   explain contested; the tag must do it.
-3. **Stop at 40 min** wherever they are, even mid-day.
+1. **Night zero, untouched.** No hints at all. Watch for: do they read
+   the five faces? Do they say the premise back? At the comparison
+   strip, do they name "too clean/perfect" themselves? At the catch,
+   do they point at a real tell without guessing?
+2. **Nights 1–2, minimal help.** A hint is a question, never an answer
+   ("what's different about this postmark?"). Let one strike happen if
+   it's earned — the verdict teaching is part of the test.
+3. **Stop at 40 min** wherever they are, even mid-night.
 
 ## Observer checklist (tick + timestamp, don't interpret live)
 
-- [ ] Day-1 filing time (start → File press): ___:___
-- [ ] Row(s) cited before filing (which precedent convinced them?): ______
-- [ ] Did they reread the riddle after seeing the docket? (y/n)
-- [ ] Day-2: filed on pattern or on vibe? (their words: ______)
-- [ ] Liar day reached? Spotted the odd row unprompted / after flagging /
-      filed past it?
-- [ ] Amendment reaction (verbatim first sentence): ______
-      → surprise (gotcha — telegraph failed) or dread (worked)?
-- [ ] Contested paraphrase after one night (their words): ______
-- [ ] Clock noticed without prompting? (y/n) Oath understood? (y/n)
-- [ ] Any tap-everything or random filing? When, and what preceded it?
-- [ ] Did any moment read as *physical* without being explained to them
-      (a card dealt, a filing flying, a stamp landing, the third-strike
-      CUT)? Quote the moment: ______
-- [ ] Third strike, if reached — reaction to the `CUT` beat (verbatim):
-      ______  → consequence, or just a dark screen?
+- [ ] Title: what did they think the game was *before* clicking?
+      (their words: ______)
+- [ ] Time to first stamp: ___:___ · first deliberate pause: ___:___
+- [ ] Did they skip a beat, and which one? (y/n + which: ______)
+- [ ] Beat 2 reaction (verbatim first sentence on seeing the aligned
+      strips): ______
+- [ ] First catch: named the field with a reason, guessed, or
+      "no grounds"? (their words: ______)
+- [ ] Night zero grace noticed? (wrong field re-asks — do they treat it
+      as a bug or as teaching?) (their words: ______)
+- [ ] First wrong stamp on nights 1+ (if any): did they see the strike
+      coming, and did the verdict line name the miss in words they
+      repeated? (their words: ______)
+- [ ] SUS on a human with failed grounds — struck through, no points:
+      did the symmetric-stakes rule land? (y/n/their words: ______)
+- [ ] Did any moment read as *physical* without being explained
+      (the stamp bite, the grease circle, the CUT)? Quote it: ______
+- [ ] Any point where they reached for a missing button or re-read the
+      same line 2+ times? (screen + time: ______)
 
 ## Debrief (10 min, exact questions)
 
-1. "What is ARIA's rule on the day you reached — in your own words?"
-2. "Was there a strike that felt unfair? Which filing, and why?"
-3. "What is the night shift *for* — why does the game make you do it?"
-4. "Who is VALE, and how do you know?" (if finale reached; else skip)
+1. "In your own words — what is this game, and what's your job in it?"
+   (This is the churn question. The old build failed it 10/10.)
+2. "How do you tell a machine's filing from a person's?" (They should
+   say some version of *a person's oddity is explained on the paper; the
+   machine's isn't* — and, after night 3, *or it contradicts the story*.)
+3. "Was there a strike that felt unfair? Which filing, and why?"
+4. "What do you think happens if you stamp the machine HUMAN?" (stakes
+   comprehension — the answer should include a cost to *you*.)
 5. "What would you tell a friend this game is?"
 
-## Red flags → fixes (decide within 24h, patch in voting month)
+## Red flags → fixes (decide within 24h, patch before freeze)
 
 | Signal | Fix |
 |---|---|
-| Files in <60s on day 1 citing vibes, not rows | Riddle carries the deduction; docket is decoration → strengthen day-1 HUMAN contrast (rerun audit with new confuser family) |
-| Files past the liar twice | Odd-row salience fails → flag pulse on tap? ARIA aside on day 4 open? |
-| Amendment reads as gotcha (surprise language) | Move telegraph earlier (night-open line, not explainer) |
-| Can't paraphrase contested | Inline tag rewrite (verb first: "CALL IT RIGHT: double pay") |
-| Random filing after a fair strike | Verdict failed to teach → ledger line names the miss harder; check nudge fired |
-| "I don't know what the night is for" | Act structure unclear → title-screen steps already say it; consider day-2 ARIA bridge line |
+| Confusion at beat 1 ("why five faces?") | Premise line isn't landing — tighten `stageCold` copy, don't add elements |
+| Beat 2 reads as noise, not contrast | Alignment/labels — check `coldBeatCompareHTML` row order; maybe bold the impossible cell |
+| First catch is a guess | The 2-tell night zero is too subtle — check the strip renders the seeded tells |
+| "Still don't know what the game is" at night 1 | The premise didn't survive night zero — re-check the tray summary line |
+| Strikes feel random | Verdict line isn't naming the field — tighten `auditSummary` copy |
+| "The music is weird" / hum complaint | `initAmbient` mix — drone must stay under attention; owner ear-check first |
+| Skips everything before the first stamp | Skippable is working, but check they still got premise → catch (test says they must) |
 
 ## Reporting
 
-Write it up as devlog D3-results within 48h, whatever happened. Include:
-filing times, cited rows, verbatim amendment reaction, and exactly what
-changed (commit hash) or why nothing did. A test you can't fail isn't one.
+Write it up in `GAME_OFF_2026.md`'s status log within 48h, whatever
+happened. Include: time to first stamp, verbatim beat-2 reaction, the
+catch-with-reason verdict, and exactly what changed (commit hash) or
+why nothing did. A test you can't fail isn't one.

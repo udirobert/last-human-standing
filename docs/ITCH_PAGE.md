@@ -1,5 +1,15 @@
 # NIGHT SHIFT — itch page copy + trailer shot list
 
+> **2026-11-22 — deduction rebuild.** The catch is no longer "spot the
+> impossible value". The rule is now: *a person's oddity has a reason
+> written on the paper; the machine's doesn't* — with a new tell class and
+> a new face each night, and the machine's file (`F`). Tagline, short and
+> full description, controls, feature bullets and trailer shot list below
+> are rewritten to match (including the same-day delight pass: paper
+> card, circle-then-stamp, unmask, CRT file, tally summary). **All
+> screenshots, the cover and the GIF predate this and must be
+> re-captured.**
+>
 > **2026-11-15:** the spine rebuild (see `SPOT_THE_MACHINE.md`) — the whole
 > game is now "spot the machine on the postmark." The day rule-deduction is
 > out of the core; the night postmark is the star. The copy below is
@@ -9,6 +19,17 @@
 > re-capture from the audit + finale instead. Canonical tagline:
 > "One filing on the docket isn't human. The postmark gives it away.
 > Spot the machine."
+>
+> **2026-11-15 (later) — retention rebuild, also reflected below:** the
+> opening is now a three-beat night zero (the desk: five faces + premise →
+> the postmark: human vs machine side by side → your first catch), and the
+> shipped title screen reads: kicker **"SPOT THE MACHINE — A THRILLER IN
+> FIVE NIGHT SHIFTS"**, sub **"One of the five is a machine. Only the
+> postmark gives it away — and you're the only clerk who can read it."**
+> The licensed WeLoveIndies jazz now loops *in-game* (not just on the
+> title) — the music bullet and credits below already say so. Fresh
+> opening screenshots: `docs/newopen-0-title.png` … `newopen-5-catch.png`;
+> `tray.png` is stale (it shows the deleted two-filing memo tray).
 
 Game Off 2026 entry. This doc is the shippable source for the itch page and
 the trailer. Copy sections verbatim; capture instructions at the bottom are
@@ -16,45 +37,51 @@ for whoever has the game open in a browser (record locally, upload to itch).
 
 ## Page title + tagline
 
-**NIGHT SHIFT** — *One filing on the docket isn't human. The postmark gives
-it away. Spot the machine.*
+**NIGHT SHIFT** — *One filing on the docket isn't human. People are odd —
+but people explain themselves. Spot the machine.*
 
 (One question, repeated on every screen. This line also opens the trailer.)
 
 ## Short description (itch "short description" field)
 
 You work the night desk. Five filings a night, each stamped with a
-postmark — and one filer is a machine wearing a human face. The paper can't
-catch it; the postmark always can. *It reads too clean to be a person.*
-Stamp it `SUS`, point at the tell, and the catch is yours. Miss three and
-you're cut to jury duty. When the week ends, you read its final proof — and
-you choose whether to cut it, or let it belong. A five-night deduction game
-about the loneliest filing on the docket.
+postmark — and one filer is a machine wearing a colleague's face. A
+person's oddity always has a reason written on the paper. Its doesn't.
+Stamp it `SUS`, point at the field that gives it away, and the catch is
+yours. Every night it shifts: a new face, a new kind of lie. Miss three
+and you're cut. When the week ends, you read its final proof — and you
+choose whether to cut it, or let it belong.
 
 ## Full description
 
 **🌙 THE NIGHT DESK.** Every filing carries a postmark at the foot of the
 card — LATENCY · ORIGIN · RELAYS · RECEIPT — printed the same for every
-filer, nothing flagged. Humans file messy: a slow round-trip, a real gate,
-a relay path, a receipt with a little human patience in it. A machine's
-postmark reads too clean. **The only question, every night, is: is this
-filer the machine?**
+filer, nothing flagged. People file from somewhere: lag on the wire, a
+gate outside, relays, a receipt that comes after. And when a person's
+postmark *is* odd, the clerk's note says why — hand-delivered, walked in,
+priority queue. **The machine's oddity has no excuse.**
 
-Stamp each filing `HUMAN` or `SUS` (`H`/`S`/`←`/`→`). `HUMAN` on a person is
-upheld. `HUMAN` on the machine lets it through — and the mark lands on
-*your* counter, not its file. `SUS` is an accusation — and an accusation
-needs grounds: the desk asks which postmark field reads wrong. Point at a
-**real tell** and the catch is yours (+100, circled in red grease pencil).
-Point at a human's field, or name no grounds, and the hunch is a wrong
-stamp. **The stakes are symmetric: a wrong stamp is a strike, either
-direction** — only reading the postmark is free. Three strikes and the desk
-closes your file: jury duty, the rest of the week read from the other side.
+Stamp each filing `HUMAN` or `SUS` (`H`/`S`/`←`/`→`). `SUS` is an
+accusation, and an accusation needs grounds: the desk asks which postmark
+field gives it away. Point at the real tell and the catch is yours (+100,
+circled in red grease pencil). Accuse a person — or wave the machine
+through — and it's a strike. **Three strikes and the desk closes your
+file.**
 
-**The tells shift.** The machine wears the same face all week, but its
-postmark changes with it — two obvious tells on night one, a single
-impossible field by night five, while the humans' packets tidy up around
-it. Nothing is hidden, and nothing is flagged for you. The postmark is the
-only testimony.
+**It shifts every night.** A new face — the colleague it's wearing never
+filed that night — and a new kind of lie:
+
+- **Night 1** — its postmark is plainly odd.
+- **Night 2** — people file odd too. Theirs is explained on the paper.
+- **Night 3** — its postmark looks ordinary, but it contradicts the story
+  on the card: a street box on an indoor filing, a receipt stamped before
+  the filing existed.
+- **Night 4** — it has run out of new numbers. Open **its file** (`F`):
+  one of tonight's postmarks repeats something it filed before.
+- **Night 5** — everything it has ever tried, once more.
+
+Nothing is hidden and nothing is flagged for you. Every catch is a
+deduction you can explain in one sentence — and the verdict says it back.
 
 **✒ LAST CALL — THE MACHINE'S FINAL PROOF.** After night five, the last
 docket of the week arrives, postmarks and all. Sign the clause that cuts the
@@ -70,12 +97,12 @@ any docket.
 
 ## One game, three ways to read it (no menu — just play)
 
-**📖 THE STORY.** Clock in and you're already on the night desk — the
-outgoing clerk left a tray that teaches the whole game in ninety seconds —
-then work all five nights: the tells degrade, the wire keeps score, the
-machine's loneliness creeps in, and the final proof asks you what a rule
-never could: *does it get to belong?* One button, one arc, one choice. This
-is the game.
+**📖 THE STORY.** Clock in and the desk teaches you itself, one screen at
+a time — five faces and the premise, the wrongness laid out row by row,
+then your first catch — and you're working all five nights: the tell
+changes kind every night, it wears a new face, the machine's loneliness creeps in, and
+the final proof asks you what a rule never could: *does it get to
+belong?* One button, one arc, one choice. This is the game.
 
 **📅 THE DAILY.** Every date deals a fresh docket — same spine, new face,
 new tells. Come back tomorrow, or race today's seed against a friend
@@ -88,42 +115,37 @@ community collections.
 
 ## Controls (page section, keep short)
 
-- Every filing carries its postmark (LATENCY · ORIGIN · RELAYS · RECEIPT)
-  on the card. Stamp `SUS` and the desk asks which field reads wrong — point
-  at a real tell for the catch (+100); a hunch is a strike.
-- `S`/`H` or `←`/`→`: stamp · `Enter`: continue · `M`: mute audio
-- Overtime and the Machine's Shift add `1–4` (select/patch), `Shift` (focus
-  loupe), `O` (oath).
-- Mobile: everything is 100% touch-operable.
+- Click a postmark field (or `1`–`4`) to circle it, then stamp `SUS` — that
+  field is your accusation. `H` stamps `HUMAN`.
+- `S`/`H` or `←`/`→`: stamp · `F`: the machine's file · `Enter`: continue ·
+  `M`: mute · `?`: handbook
+- Mobile: everything is touch-operable.
 
 ## Feature bullets (for the page sidebar / trailer cards)
 
-- One question on every screen: *which filing is the machine?* — legible in
-  sixty seconds
-- The postmark is the only testimony: four fields, the same muted strip for
-  every filer, nothing flagged — the tell is "it reads too clean"
-- The tells shift night to night: two obvious, down to a single impossible
-  field, while the humans wear around them
-- An escalating Turing mystery you discover, not a tutorial — and a loneliness
-  you can't deduce, only feel
-- The "belong" finale: you can catch the machine's final proof — but the
-  ending is a *choice*, not a correct answer
-- A desk that feels the week: rain on the window each night, thunder under
-  the audit, grease-pencil marks on the evidence you catch
-- A composed noir score — upright bass, brushes, charleston piano, muted
-  horn — arranged live per shift, with licensed WeLoveIndies bookend tracks
-  on the title and dawn
-- Verdicts explained line by line — losses teach, never confuse
+- One question on every screen: *which filing is the machine?*
+- One rule: a person's oddity has a reason written on the paper. Its doesn't.
+- It shifts every night — a new face, a new kind of lie: odd, unexcused,
+  contradicting the story, repeating itself
+- Point at it: circle the field with the grease pencil, then stamp
+- Verdicts are shown, not explained — the photo unmasks, the desk circles
+  what you missed, the note points at what it excuses
+- Its file: every postmark it ever filed, glowing on the desk's old CRT
+- The "belong" finale: the ending is a *choice*, not a correct answer
+- Fair by construction: every catch is a deduction you can say in one
+  sentence, verified over thousands of seeded weeks
+- Licensed noir jazz from WeLoveIndies ("Manhattan Lounge") under the
+  shift, "Blue In Green" at dawn, composed WebAudio stings
 - Daily seeded docket + share card + printable case file
-- Runs in the browser, no install; keyboard + touch
-- Zero dependencies, responsive HTML5; save/resume mid-shift
+- Runs in the browser, no install; keyboard + touch; save/resume mid-shift
 
 ## Credits
 
 Painted key art and card vignettes generated with MiniMax H3 (fal.ai) · brass
-seal render generated with Hyper3D Rodin · the score is composed WebAudio —
-no AI-music service · title/dawn music licensed from WeLoveIndies (F/demo) ·
-paper UI is inline SVG. All proceedings fictional.
+seal render generated with Hyper3D Rodin · music licensed from WeLoveIndies
+("Manhattan Lounge" loops in-game, "Blue In Green" at dawn — F/demo license,
+credited in-game) · stings and sound design are composed WebAudio — no
+AI-music service · paper UI is inline SVG. All proceedings fictional.
 
 ## Tags (itch)
 
@@ -135,17 +157,16 @@ story-rich, noir, game-off-2026
 Template: state the one question → prove it on the postmark → the choice.
 Music: the in-game loop. End on the grease-circle catch, then the end slate.
 No voiceover; let the stamp SFX punctuate. The whole trailer is the flip
-moment — the stamp lands, the grounds row appears, the tell is named, the
-circle bites.
+moment — the pencil circles the field, the stamp lands, the photo unmasks.
 
 | # | Card (3s)                              | Footage (5–6s)                                              |
 |---|----------------------------------------|-------------------------------------------------------------|
-| 1 | ONE FILING ISN'T HUMAN                 | Title card, then the night desk: a filing lands, postmark strip visible at the foot |
-| 2 | THE POSTMARK GIVES IT AWAY             | Read the postmark: a human's messy receipt, then the machine's `0.0ms` / `GATE 0` field — the contrast, side by side |
-| 3 | SPOT THE MACHINE                       | The flip: `SUS` stamp bites down → the grounds row opens → the tell field is named → the red grease circle draws on it, +100 bounces up |
-| 4 | THE TELLS SHIFT                        | Quick cuts night → night: two tells, one tell, a single impossible field — the machine wearing the humans' clothing tighter |
-| 5 | DOES IT GET TO BELONG?                 | The finale docket, the machine's final proof, the clause chosen, the pen signs — then the ending title |
-| 6 | Montage (6s, quick cuts on the beat)   | contested ×2 stamp · third-strike CUT (room goes dark, red CUT) · LAST HUMAN STANDING / THE DAY SHIFT IS AUTOMATED titles |
+| 1 | ONE FILING ISN'T HUMAN                 | Title card, then night zero: the five faces beat, premise line, one filing landing on the desk |
+| 2 | PEOPLE ARE ODD. PEOPLE EXPLAIN THEMSELVES. | Two paper cards back to back: `RELAYS 0` with the yellow note "hand-delivered — no relays crossed" (stamped HUMAN), then `RELAYS 0` with an ordinary note |
+| 3 | SPOT THE MACHINE                       | The flip: the grease pencil circles the field → `SUS · RELAYS` stamp bites → the red ring draws, +100, the ID photo glitches to grey: IT WORE TESS |
+| 4 | IT SHIFTS EVERY NIGHT                  | Quick cuts: a street box on an indoor filing · a receipt before the filing · the CRT file with the repeated latency · five different faces unmasking in the night tallies |
+| 5 | DOES IT GET TO BELONG?                 | The finale ledger, the machine's final proof, the clause chosen, the pen signs — then the ending title |
+| 6 | Montage (6s, quick cuts on the beat)   | DOUBLE PAY stamp · the desk's red ring on a miss · third-strike CUT (room goes dark) · LAST HUMAN STANDING / THE DAY SHIFT IS AUTOMATED titles |
 | 7 | End slate (4s)                         | NIGHT SHIFT · Game Off 2026 · play in your browser · [itch URL] |
 
 Capture notes: hide the cursor where possible, record at 1280×720+, cut on
@@ -160,19 +181,24 @@ Assets in `docs/itch-assets/` — produced by scripted Chrome runs against
 `?seed=capture` (deterministic frames via `--virtual-time-budget`):
 
 - **Cover still:** `game-off/cover-630x500.png` — the desk, the anomaly
-  packet, the red grease circle on `+0.003s`. Regenerate from the SVG:
+  packet, the red grease circle on the tell. **Stale since the 2026-11-22
+  rebuild (dark card, old tell) — redraw on the paper card.** Regenerate from the SVG:
   `rsvg-convert cover-630x500.svg -o cover-630x500.png`.
 - **Animated cover (preferred):** `catch.gif` (~285KB, ~5s, 630×500) —
   opens on the painted poster held ~1.5s (the browse grid shows frame 1
   as a static still until hover, so frame 1 must be the strongest
-  read), then the SUS stamp, the grounds row, the grease circle drawing
-  on the tell field, the +100. The game's signature moment, no strobing.
-- **Screenshots (re-capture for the rebuilt spine):** `tray.png` (the
-  cold-open desk + postmark stub), `flag.png` (the grounds row open on a
-  SUS), `night.png` (a night case mid-stamp, postmark legible),
-  `finale.png` (the machine's final proof docket + the signed decree).
-  The old `day.png` / `verdict.png` / `amend.png` are stale — the week has
-  no day docket, verdict, or amendment anymore.
+  read), then the pencil circling a postmark field, the SUS stamp, the
+  red ring, the +100 and the photo unmasking. **Re-record — the current
+  GIF shows the old dark card.** The game's signature moment, no strobing.
+- **Screenshots (all must be re-captured on the 2026-11-22 build):**
+  `night-zero.png` (the aligned postmark comparison), `armed.png` (a paper
+  card with a field circled and `SUS · ORIGIN` on the button),
+  `catch.png` (red ring + unmasked photo), `excused.png` (the note →
+  field connector on a false accusation), `tally.png` (the night summary
+  with the machine unmasked), `file.png` (night 4 with its file on the
+  CRT), `finale.png` (the final proof ledger + signed decree). Everything
+  currently in `docs/itch-assets/` and `docs/newopen-*.png` shows the old
+  dark card and is stale.
 
 ## PWYW ladder (post-jam, in order — dashboard ops, not code)
 
@@ -196,7 +222,8 @@ Assets in `docs/itch-assets/` — produced by scripted Chrome runs against
       render the first frame until hover; check it at 315×250 too)
 - [ ] Trailer embedded at top of description
 - [ ] Controls section states mobile-tappable
-- [ ] Music credit present (composed WebAudio score in credits)
+- [ ] Music credit present (WeLoveIndies in-game loop + composed
+      WebAudio stings in credits, matching the in-game credit line)
 - [ ] `?seed=` documented for replay/share threads
 - [ ] Play + rate other entries during voting (reciprocity drives ratings)
 
