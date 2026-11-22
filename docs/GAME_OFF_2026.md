@@ -863,3 +863,30 @@ brief, tour steps, skip, replay, baseline visibility by night, and the
 inline credits. All suites and the packager gate. Screens at 390×780
 and 1280×800. Then fresh testers on the same link — their result is the
 measure, not ours.
+
+## Plain-language pass + story opening (2026-11-22, second tester round)
+
+Second round, with the guided tour live: "even with the instructions I
+am confused — the game seems to be made in machine language rather than
+human language." The tour explained jargon with more jargon. Changes:
+
+- **Display layer only** (`LOGIC.say`, `LOGIC.clock`); the data model,
+  thresholds, seeds and the 2000-week proofs are untouched.
+  LATENCY → TRAVEL TIME (`0.003 sec`), ORIGIN → SENT FROM (`inside this
+  office` / `indoor line 3` / `street mailbox 4`), RELAYS → STOPS,
+  RECEIPT → ARRIVED (clock time). Stub header: `HOW IT GOT HERE · sent
+  2:49 am`. Verdicts, notes, memos, the machine's file, the handbook and
+  the Machine's Shift forge strings all follow.
+- **"Sent", not "written".** Clock times made "Empty chapel at noon ·
+  written 12:57 am" look like a contradiction; the time is when the
+  paper was sent in.
+- **Coach copy names the fact**, not the rule: "Travel time 0.003 sec,
+  sent from inside this office — which is locked. No person did that."
+- **Story opening**: five skippable panels from existing art (no new
+  bytes) before the first paper. Framing is now five regulars who send a
+  paper in every night, one of whom is a machine using a regular's name.
+- **Proof**: a DOM scan in `test-week` fails if any old term (LATENCY,
+  GATE 0, `\d+ms`, `+8h49m` …) is visible anywhere across a played week.
+- Save key bumped to v2 (old in-progress saves carry old note strings).
+
+Still unmeasured: whether fresh testers now understand night one.
