@@ -808,3 +808,58 @@ friend + stranger playtests on this build (`PLAYTEST.md`) — the open
 question is whether one memo line per night teaches each new tell class;
 re-capture every screenshot, the cover and the GIF (`ITCH_PAGE.md`);
 trailer; itch page; publish.
+
+## Onboarding rebuild — first stranger feedback (2026-11-22)
+
+First people sent to the Pages build (`udirobert.github.io/night-shift`)
+reported four things. Each was reproduced or traced before planning.
+
+| Reported | Cause found |
+|---|---|
+| Title "not relatable", intention unclear | Title states the rule but never the job or the verb; docket jargon and a locked mode compete with Clock in |
+| "A popup with cool animations blocks it" | `#creditsIntro`: the WeLoveIndies video is a full-screen `z-index: 9999` overlay on first load |
+| Explainer "behind a dark layer, shrouded" | `#shiftBrief` sits inside `#frame`, and `body.brief-up #frame { filter: brightness(.5) }` dims the modal along with the desk |
+| "What information decides HUMAN or SUS?" | Night zero shows two postmarks side by side in a modal, then one filing with no pointers. Nothing says what a normal value is, and the excuse rule is never practised |
+
+### Plan
+
+**A. Title — say the job.**
+- Kicker: `a five-night deduction thriller`. Sub: `You're the night
+  clerk. Five filings land on your desk. One was sent by a machine.
+  Stamp it SUS.`
+- Clock in stays the one large button. Random docket and the locked
+  Machine's Shift drop to one row of small text links under it.
+- Credits video moves into the title as a small inline slate beside the
+  music credit: muted, plays once on load, never covers the screen.
+  Reduced motion keeps the static credit only. (Licence condition, as
+  recorded in `SPONSOR_INTEGRATION.md`: the trailer is shown "as part of
+  the opening credits". The title screen is those credits.)
+
+**B. Night zero becomes a guided tour — two filings, done by hand.**
+- Beat 1 (who you are) keeps the brief card, now readable: the dim
+  moves off the modal's ancestor.
+- The side-by-side comparison modal is removed. Instead the filing
+  itself is on the desk with a three-step coach: (1) the postmark, with
+  what is usual for each field; (2) the clerk's note, where a person's
+  reason is written; (3) "two fields are off and the note doesn't
+  explain them — tap one, stamp SUS".
+- A second guided filing: a real person with an odd field and a note
+  that explains it. Coach: "Odd — but the note says why. Stamp HUMAN."
+  This is the excuse rule, practised once before it costs a strike.
+- `Skip tour` on every step. After a completed or skipped tour, Clock in
+  goes straight to night one; the handbook has `Replay the tour`.
+
+**C. A baseline on the paper.**
+- Each postmark row carries a faint "usually …" on night zero and night
+  one, derived from the same thresholds `oddField` uses (lag 110ms or
+  more, an outside gate, 2 or more relays, receipt after filing).
+- From night two it lives in the handbook only, so later nights are not
+  a range lookup.
+- One nudge on night one: idle with nothing circled, and the hint line
+  says what to compare.
+
+**D. Proof.** Updated cold-open suite; new checks for the readable
+brief, tour steps, skip, replay, baseline visibility by night, and the
+inline credits. All suites and the packager gate. Screens at 390×780
+and 1280×800. Then fresh testers on the same link — their result is the
+measure, not ours.
