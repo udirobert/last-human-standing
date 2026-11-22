@@ -30,6 +30,20 @@
 > title) — the music bullet and credits below already say so. Fresh
 > opening screenshots: `docs/newopen-0-title.png` … `newopen-5-catch.png`;
 > `tray.png` is stale (it shows the deleted two-filing memo tray).
+>
+> **2026-11-22 — Register pass, also reflected below:** the world is now
+> the Register of the Living and the stakes are explicit (stamp a person
+> SUS → under review; wave the machine through → it gets a name).
+> Shipped title screen: sub **"You took the night job at the Register.
+> Nobody mentioned the machine."** + **"Read five papers a night. Stamp
+> the one a machine sent."** The opening is six skippable painted panels;
+> every stamped paper carries a handwritten P.S.; between-night panels
+> show the consequence of your stamps; endings have painted plates
+> (collateral/belong/cut). The short description and bullets below still
+> read true — prefer quoting the new title copy where a hook is needed.
+> Link-preview/social assets shipped in-build: `og.jpg` (1200×630) +
+> favicon set — not needed for the itch page itself but the og recipe
+> (`export-og.html`) adapts if itch wants a different banner size.
 
 Game Off 2026 entry. This doc is the shippable source for the itch page and
 the trailer. Copy sections verbatim; capture instructions at the bottom are
@@ -191,6 +205,9 @@ Assets in `docs/itch-assets/` — produced by scripted Chrome runs against
   red ring, the +100 and the photo unmasking. **Re-record — the current
   GIF shows the old dark card.** The game's signature moment, no strobing.
 - **Screenshots (all must be re-captured on the 2026-11-22 build):**
+  add two new targets from the Register pass: a stamped filing with its
+  handwritten **P.S.** visible, and a **between-night panel** (a struck
+  regular's locked-out painting is the emotional hero shot).
   `night-zero.png` (the aligned postmark comparison), `armed.png` (a paper
   card with a field circled and `SUS · ORIGIN` on the button),
   `catch.png` (red ring + unmasked photo), `excused.png` (the note →

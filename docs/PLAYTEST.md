@@ -71,6 +71,15 @@ paid off — and whether night 1 holds once the training wheels come off.
 4. "What do you think happens if you stamp the machine HUMAN?" (stakes
    comprehension — the answer should include a cost to *you*.)
 5. "What would you tell a friend this game is?"
+6. "Who are the five people filing papers — tell me about one of them."
+   (Register pass test: if they're still just names, the P.S. lines
+   aren't landing.)
+7. "What happened to someone you stamped SUS by mistake?" (They should
+   say *under review* / locked out — the consequence, not just a strike.)
+8. "Did anything between nights change how you stamped the next one?"
+   (The consequence panel's job — "no" means it's wallpaper.)
+9. "Did the machine's own papers ever feel like they were *written* by
+   something trying to be a person?" (PS_MACHINE too-tidy lines.)
 
 ## Red flags → fixes (decide within 24h, patch before freeze)
 
@@ -83,6 +92,8 @@ paid off — and whether night 1 holds once the training wheels come off.
 | Strikes feel random | Verdict line isn't naming the field — tighten `auditSummary` copy |
 | "The music is weird" / hum complaint | `initAmbient` mix — drone must stay under attention; owner ear-check first |
 | Skips everything before the first stamp | Skippable is working, but check they still got premise → catch (test says they must) |
+| Can't name a regular or what a stamp costs a person | The Register layer isn't landing — check P.S. visibility (dwell/typography) before adding more story |
+| Between-night panel skipped instantly every time | Panel isn't earning its slot — check the caption names the person and the consequence, not the mechanic |
 
 ## Reporting
 

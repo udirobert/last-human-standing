@@ -890,3 +890,40 @@ human language." The tour explained jargon with more jargon. Changes:
 - Save key bumped to v2 (old in-progress saves carry old note strings).
 
 Still unmeasured: whether fresh testers now understand night one.
+
+## Register narrative + art pass (2026-11-22, third tester round)
+
+Round three: "the game feels quite flat — no backstory, no reason
+machines vs humans matters, no stakes." Structural, not a copy tweak:
+regulars were names on randomly dealt papers and stamps had no visible
+consequence. Changes (all display/narrative — deduction logic, seeds
+and rng untouched; dockets proven byte-identical pre/post):
+
+- **The Register of the Living** (`docs/NIGHT_SHIFT_STORY.md`): citizens
+  send a nightly paper to keep pay, vote and a front door that opens.
+  Stamp a person SUS → under review. Wave the machine through → it gets
+  a name. Title sub: "You took the night job at the Register. Nobody
+  mentioned the machine."
+- **P.S. on every stamped paper** (`LOGIC.psLine`): five-night
+  handwritten threads per regular; the machine files too-tidy lines
+  under borrowed names; covered regulars write in the next night.
+  Stamp dwell extended to 2.6s. Save key v3.
+- **Between-night panel**: full-frame painting of what the stamps did —
+  kept regular at home / struck regular locked out in the rain.
+  Skippable, week mode only, resume-safe.
+- **17 Recraft paintings** (custom style `7041988e-…`, portraits as
+  image references) in `game-off/art/`; prompts, source URLs and cost in
+  `docs/night-shift-art-manifest.json`. Spend: 136 of ~1,500 credits.
+  `card-cold-guided.webp` gap found and filled.
+- **Endings**: wrong-strike verdicts/wire say "under review"; ending
+  lines reframed in Register terms; painted plates for
+  collateral/belong/cut over the dawn backdrop (self-hiding fallbacks).
+- **Metadata pass**: favicon set (paper + grease circle: svg/32px
+  png/ico/180px apple-touch), `og.jpg` 1200×630 link card via
+  `export-og.html`, full OG/Twitter/description/theme-color meta.
+- **Zip**: 8.5MB — packager budget raised 8→12MB. All suites green;
+  browser pass at 390/1280/1920 clean. Pushed: main `8522d1e`,
+  standalone `4627052` (live at the Pages link).
+
+Still unmeasured: whether fresh testers now (a) understand night one and
+(b) care about anyone. PLAYTEST.md debrief updated for both questions.
