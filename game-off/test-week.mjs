@@ -58,6 +58,12 @@ const jargon = (where) => {
 async function workNight(mode) {
   let caught = false, psChecked = 0;
   for (let i = 0; i < G().auditSubs.length; i++) {
+    const dealt = G().auditSubs[i];
+    if (dealt && dealt.autoCleared) {
+      ok(`case ${i + 1} auto-cleared by elimination`,
+        dealt.pick === "HUMAN" && dealt.correct === true);
+      break;
+    }
     window.eval(`clearLater(); G.auditIdx = ${i}; G.auditLocked = false;`);
     window.renderCase();
     await sleep(120);

@@ -75,12 +75,13 @@ gate outside, relays, a receipt that comes after. And when a person's
 postmark *is* odd, the clerk's note says why — hand-delivered, walked in,
 priority queue. **The machine's oddity has no excuse.**
 
-Stamp each filing `HUMAN` or `SUS` (`H`/`S`/`←`/`→`). `SUS` is an
-accusation, and an accusation needs grounds: the desk asks which postmark
-field gives it away. Point at the real tell and the catch is yours (+100,
-circled in red grease pencil). Accuse a person — or wave the machine
-through — and it's a strike. **Three strikes and the desk closes your
-file.**
+Clear people `HUMAN` as you read; when the postmark gives the machine
+away, stamp it `SUS` (`H`/`S`/`←`/`→`). `SUS` is an accusation, and an
+accusation needs grounds: the desk asks which postmark field gives it
+away. Point at the real tell and the catch is yours (+100, circled in red
+grease pencil) — a correct catch clears the rest of the tray by
+elimination. Accuse a person — or wave the machine through — and it's a
+strike. **Three strikes and the desk closes your file.**
 
 **It shifts every night.** A new face — the colleague it's wearing never
 filed that night — and a new kind of lie:
@@ -142,6 +143,7 @@ community collections.
 - It shifts every night — a new face, a new kind of lie: odd, unexcused,
   contradicting the story, repeating itself
 - Point at it: circle the field with the grease pencil, then stamp
+- A correct catch clears the rest of the tray by elimination
 - Verdicts are shown, not explained — the photo unmasks, the desk circles
   what you missed, the note points at what it excuses
 - Its file: every postmark it ever filed, glowing on the desk's old CRT

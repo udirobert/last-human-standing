@@ -64,7 +64,8 @@ python3 -m http.server 8000
     and the grease pencil rings it; the button reads `SUS · SENT FROM`. Stamp
     **SUS** and that field is your accusation. Circle the real tell and
     the catch is yours (+100) — the ID photo unmasks: *IT WORE TESS*.
-    Stamp SUS with nothing circled and the desk asks which field.
+    A correct catch clears the rest of the tray by elimination. Stamp SUS
+    with nothing circled and the desk asks which field.
   - **HUMAN** on a person: upheld, +50. One filing a night is tagged
     **DOUBLE PAY**.
   - **A wrong stamp is a strike, either direction**: accuse a person, or
@@ -77,9 +78,9 @@ python3 -m http.server 8000
   the handbook keeps it permanently:
   - `TRAVEL TIME` — how long it took to arrive. Usually **0.1 sec or
     more**: a person waits on the wire.
-  - `SENT FROM` — usually **somewhere outside the office**: an indoor
-    line is indoors, a street mailbox is outdoors; inside this office
-    is locked at night.
+  - `SENT FROM` — usually **outside this office**, and the kind matches
+    the story: an indoor line indoors, a street mailbox outdoors; inside
+    this office is locked at night.
   - `STOPS` — how many stops it made on the way. Usually **2 or more**.
   - `ARRIVED` — when the desk logged it. Usually **after it was
     sent**.

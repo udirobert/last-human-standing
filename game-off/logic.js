@@ -776,7 +776,7 @@ function latencyMs(v) {
  * a field is odd iff it violates its TYPICAL line. */
 const TYPICAL = {
   latency: "0.1 sec or more",
-  origin: "somewhere outside",
+  origin: "outside this office",
   hops: "2 or more",
   receipt: "after it was sent",
 };

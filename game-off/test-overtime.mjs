@@ -83,6 +83,11 @@ for (let n = 0; n < 2; n++) {
   const botIdx = subs.findIndex((s) => s.bot);
   /* stamp HUMAN on the humans, SUS + tell on the machine */
   for (let i = 0; i < 5; i++) {
+    if (subs[i].autoCleared) {
+      ok(`ot day ${n + 1}: catch auto-clears case ${i + 1} by elimination`,
+        subs[i].pick === "HUMAN" && subs[i].correct === true);
+      break;
+    }
     window.eval(`clearLater(); G.auditIdx = ${i}; G.auditLocked = false;`);
     window.renderCase();
     await sleep(100);

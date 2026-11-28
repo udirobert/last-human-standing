@@ -123,10 +123,17 @@ window.stamp("SUS");
 await sleep(300);
 ok("SUS on the machine asks for the field", G().auditSubs[botIdx].pendingFlag === true);
 const tellKey = G().auditSubs[botIdx].tel.tells[0];
+const laterUnjudged = G().auditSubs.slice(botIdx + 1).filter((s) => !s.pick).length;
 window.flagField(tellKey);
-await sleep(2800); // the catch auto-advances
+await sleep(3400); // the catch dwell, slide-out, then auto-advance
 const catchSub = G().auditSubs[botIdx];
+const autoSubs = G().auditSubs.filter((s) => s.autoCleared);
 ok("catch upheld (+100 bounty)", catchSub.correct === true && catchSub.earned === 100);
+ok("correct catch clears the remaining tray by elimination",
+  laterUnjudged > 0 && autoSubs.length === laterUnjudged &&
+  autoSubs.every((s) => s.pick === "HUMAN" && s.correct === true));
+ok("elimination closes the tray without re-reading cleared papers",
+  !$("#auditSummary").classList.contains("hidden"));
 ok("vale caught logged", G().valeCaught === 1);
 ok("no strike for the catch", G().strikes === strikes0 + 2);
 

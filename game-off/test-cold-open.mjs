@@ -132,6 +132,8 @@ ok("step 1 highlights the stub", !!$(".case-stub.coach-hi"));
 ok("stamps disabled before the live step", $("#susBtn").disabled && $("#humanBtn").disabled);
 ok("usually baseline prints on night zero",
   $$(".tel-us").length === 4 && /0.1 sec or more/.test($$(".tel-us")[0].textContent));
+ok("indoor filing baseline reads indoor line",
+  /usually an indoor line/.test($(".tel-row[data-tel='origin'] .tel-us")?.textContent || ""));
 ok("postmark stub present", !!$(".case-stub.read-2"));
 
 // — step 2: the note slip
@@ -179,6 +181,10 @@ ok("guided filing is a real person", guided.bot === false);
 ok("guided filing's one odd field is explained (empty tells)",
   guided.tel.tells.length === 0 && guided.tel.hops === "0" && guided.note === LOGIC().EXCUSE_NOTES.hops);
 ok("guided coach step points at the note", !!$("#coach") && /Stamp HUMAN/i.test($("#coach").textContent));
+ok("guided coach teaches the indoor-line mapping",
+  !!$("#coach") && /matches this indoor story/i.test($("#coach").textContent));
+ok("guided filing baseline still reads indoor line",
+  /usually an indoor line/.test($(".tel-row[data-tel='origin'] .tel-us")?.textContent || ""));
 ok("step 4 carries the YOUR TURN tag", !!$("#coach .turn-tag"));
 ok("step 4 pulses the HUMAN paddle", $("#humanBtn").classList.contains("btn-pulse"));
 ok("instruction banner hidden on the guided filing", $("#instr").classList.contains("hidden"));
@@ -204,6 +210,12 @@ click(trayBtn);
 await sleep(500);
 ok("night 1 begins (cold open closed, five filings)", G().phase === "audit" && G().coldOpen === false && G().auditSubs.length === 5);
 ok("usually baseline prints on night one", $$(".tel-us").length === 4);
+window.eval(`window.__oldSetting = G.auditSubs[0].card.tags.setting; G.auditSubs[0].card.tags.setting = "outdoor"; renderCase();`);
+await sleep(120);
+ok("outdoor filing baseline reads street mailbox",
+  /usually a street mailbox/.test($(".tel-row[data-tel='origin'] .tel-us")?.textContent || ""));
+window.eval(`G.auditSubs[0].card.tags.setting = window.__oldSetting; renderCase();`);
+await sleep(120);
 ok("instruction restored to its night-one state (memo only, no tour residue)",
   $("#instr").classList.contains("hidden") && G().coldOpen === false);
 const nightOneDocket = G().auditSubs.map((s) => [s.filer, s.bot]).flat().join(",");
@@ -229,7 +241,7 @@ const propScale = () => d.documentElement.style.getPropertyValue("--ui-scale");
 ok("default scale = largest of S/M/L that fits", propScale() === "1.3");
 ok("Aa button lives in the HUD with its tip", !!$("#sizeBtn") && /text size/.test($("#sizeBtn").dataset.tip));
 click($("#sizeBtn"));
-await sleep(50);
+for (let i = 0; i < 12 && propScale() !== "1.5"; i++) await sleep(50);
 ok("Aa cycles up to XL (opt-in by tap)", propScale() === "1.5" && /Size: extra large/.test($("#auditHint").textContent));
 const key = (k, target) => (target || d).dispatchEvent(new window.KeyboardEvent("keydown", { key: k, bubbles: true }));
 key("-");
@@ -305,10 +317,10 @@ async function boot(seeds) {
 {
   const d2 = await boot(), w2 = d2.window, q = (s) => w2.document.querySelector(s);
   q("#startBtn").click();
-  await sleep(900);
+  for (let i = 0; i < 30 && q("#story").classList.contains("hidden"); i++) await sleep(100);
   ok("story opens in the second boot too", !q("#story").classList.contains("hidden"));
   q("#storySkip").click();
-  await sleep(400);
+  for (let i = 0; i < 20 && !q("#coach"); i++) await sleep(100);
   ok("story Skip lands on coach step 1 (not night one)",
     q("#story").classList.contains("hidden") && !!q("#coach") && w2.eval("G.coldOpen === true"));
   q("#coach .coach-skip").click();

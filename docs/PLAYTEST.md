@@ -81,6 +81,22 @@ paid off — and whether night 1 holds once the training wheels come off.
 9. "Did the machine's own papers ever feel like they were *written* by
    something trying to be a person?" (PS_MACHINE too-tidy lines.)
 
+## Post-patch public-build questions (ask every new playtester)
+
+1. "When SENT FROM mattered, did you know whether an indoor line or a
+   street mailbox was normal *for that story*?" The baseline is now
+   setting-aware; a strike caused by reading the baseline literally is a
+   copy failure, not player error.
+2. "When you caught the machine, did you understand why the rest of the
+   tray cleared?" They should say some version of *there is only one
+   machine, so the others are eliminated*.
+3. "Did clearing the tray early make the night feel sharper, or too
+   short?" This is the pacing tradeoff the structural patch makes.
+4. "Were you comparing evidence across the five papers, or just scanning
+   each card for one odd line?" This is the remaining core-design risk.
+5. "Did you ever want the papers side by side?" A yes is evidence for the
+   post-deadline comparison/deduction redesign.
+
 ## Red flags → fixes (decide within 24h, patch before freeze)
 
 | Signal | Fix |

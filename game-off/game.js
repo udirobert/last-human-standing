@@ -439,7 +439,7 @@ const INSTR = {
   day1: "What do ARIA's approvals share that her rejections lack? SHIFT narrows the desk to one column.",
   dayLiar: "Deduce ARIA's secret rule. SHIFT cycles the column. ⚠ One ruling below is a clerical error — tap it for +100.",
   verdict: "The rule is unsealed. Here's how your card did.",
-  night: "Five papers, one is a machine’s. Read how it got here against its story — stamp it SUS, then point at what’s off.",
+  night: "Five papers, one is a machine’s. Clear people HUMAN; circle the machine’s line and stamp SUS. A catch clears the rest.",
   coldCatch: "Tap what's wrong. Then stamp SUS.",
   finale: "Its last filing. Cut it — or let it belong.",
   forge: "The proof is filed. Now forge its trip — 1–4 patch a line, Enter transmits. Unspent cover banks overnight.",
@@ -1836,10 +1836,13 @@ const sayTs = (ts) => {
 /* what the wire sees in each field — the tooltip teaches the tell */
 const TEL_TIPS = {
   latency: "how long the paper took to arrive — people wait on the wire",
-  origin: "where it was sent from",
+  origin: "where it was sent from — the kind should match the story",
   hops: "how many stops it made on the way",
   receipt: "when the desk logged it",
 };
+const typicalLine = (k, card) => k === "origin"
+  ? ((card.tags || {}).setting === "indoor" ? "an indoor line" : "a street mailbox")
+  : LOGIC.TYPICAL[k];
 /* paperwork texture — a clerk's note drawn from one shared pool. A remote
  * filing is a red herring, not a fingerprint; the postmark testifies. */
 const NOTES = LOGIC.NEUTRAL_NOTES;
@@ -2091,7 +2094,7 @@ const COACH_STEPS = {
   3: { anchor: ".case-stub", live: true, pulseTells: true,
        text: (sub) => `Travel time ${say("latency", sub.tel, sub.filedMin)}, sent from ${say("origin", sub.tel, sub.filedMin)} — which is locked. No person did that. Tap either line, then stamp SUS.` },
   4: { anchor: ".note-slip", live: true, link: "hops",
-       text: "No stops on the way is strange — but the note says it came on a direct line. That's a person. Stamp HUMAN." },
+       text: (sub) => `No stops on the way is strange — but the note says it came on a direct line. And ${say("origin", sub.tel, sub.filedMin)} matches this ${(sub.card.tags || {}).setting === "indoor" ? "indoor" : "outdoor"} story. That's a person. Stamp HUMAN.` },
 };
 let tourStep = 0;
 let coachEl = null;
@@ -2251,6 +2254,26 @@ function drawSlipLink(k) {
   svg.appendChild(p);
   card.appendChild(svg);
 }
+function clearRestByElimination() {
+  if (G.coldOpen || G.mode === "machine") return 0;
+  let cleared = 0;
+  for (let i = G.auditIdx + 1; i < G.auditSubs.length; i++) {
+    const s = G.auditSubs[i];
+    if (!s || s.pick) continue;
+    s.pick = "HUMAN";
+    s.correct = true;
+    s.earned = i === G.contestedIdx ? 100 : 50;
+    s.autoCleared = true;
+    G.auditHitsToday++;
+    G.auditHits++;
+    G.auditTotal++;
+    G.nightPoints += s.earned;
+    G.score += s.earned;
+    cleared++;
+  }
+  if (cleared) wire(`✓ ${cleared} cleared by elimination`);
+  return cleared;
+}
 function flagField(k) {
   const sub = G.auditSubs[G.auditIdx];
   if (!sub || !sub.pendingFlag) return;
@@ -2289,6 +2312,7 @@ function flagField(k) {
       "You caught something my code couldn't see.",
       "ANOMALY QUARANTINED. Well read."
     ], G.coldOpen ? "soft" : "smug");
+    clearRestByElimination();
   } else {
     sub.correct = false;
     sub.earned = 0;
@@ -2484,7 +2508,7 @@ function renderCase() {
         <div class="stub-head">HOW IT GOT HERE · sent ${LOGIC.clock(sub.filedMin)}</div>
         <div class="stub-grid">
         ${TEL_KEYS.map((k, ti) =>
-          `<div class="tel-row${sub.armed === k ? " armed" : ""}${sub.flagKey === k && !sub.correct && sub.note === EXCUSE_NOTES[k] && LOGIC.oddField(k, sub.tel, sub.filedMin) ? " explained" : ""}" data-tel="${k}" data-tip="${TEL_LABEL[k]} ${say(k, sub.tel, sub.filedMin)} — ${TEL_TIPS[k]}" style="--i:${ti}"${!sub.pick || sub.pendingFlag ? ' tabindex="0" role="button"' : ""}><div class="tel-line"><span>${TEL_LABEL[k]}</span><span class="tel-val${sub.flagKey === k && sub.correct ? " hit" : ""}">${say(k, sub.tel, sub.filedMin)}</span></div>${showUsually ? `<i class="tel-us">usually ${LOGIC.TYPICAL[k]}</i>` : ""}</div>`).join("")}
+          `<div class="tel-row${sub.armed === k ? " armed" : ""}${sub.flagKey === k && !sub.correct && sub.note === EXCUSE_NOTES[k] && LOGIC.oddField(k, sub.tel, sub.filedMin) ? " explained" : ""}" data-tel="${k}" data-tip="${TEL_LABEL[k]} ${say(k, sub.tel, sub.filedMin)} — ${TEL_TIPS[k]}" style="--i:${ti}"${!sub.pick || sub.pendingFlag ? ' tabindex="0" role="button"' : ""}><div class="tel-line"><span>${TEL_LABEL[k]}</span><span class="tel-val${sub.flagKey === k && sub.correct ? " hit" : ""}">${say(k, sub.tel, sub.filedMin)}</span></div>${showUsually ? `<i class="tel-us">usually ${typicalLine(k, sub.card)}</i>` : ""}</div>`).join("")}
         </div>
       </div>
       ${sub.pendingFlag ? `<div class="flag-row">
@@ -2740,6 +2764,7 @@ function advanceCase() {
     return;
   }
   G.auditIdx = next;
+  while (G.auditIdx < G.auditSubs.length && G.auditSubs[G.auditIdx].autoCleared) G.auditIdx++;
   if (G.auditIdx >= G.auditSubs.length) return auditSummary();
   renderCase();
   // the tour's second filing arrives with its own coach step — the excuse
@@ -2929,6 +2954,7 @@ function paintAuditSummary() {
   paintTray();
   if (hits === 5) later(() => thunderRoll(0.16), 700); // the storm answers a clear night
   const cut = G.strikes >= 3 && G.status === "player";
+  const autoCleared = G.auditSubs.filter((x) => x.autoCleared).length;
   const tiles = G.auditSubs.map((x) => {
     const unmask = x.bot && !!x.pick;
     const walked = x.bot && x.pick === "HUMAN";
@@ -2942,6 +2968,7 @@ function paintAuditSummary() {
   s.innerHTML = `<div class="sum-plate"><div class="sum-tally">${tiles}</div>
     <p class="sum-pts" data-pts="${pts}">night +0 pts</p>
     ${hits === 5 ? `<p class="sum-effect">flawless${G.strikeCleared ? " · a strike cleared" : " · +50"}</p>` : ""}
+    ${autoCleared ? `<p class="sum-effect">${autoCleared} cleared by elimination</p>` : ""}
     ${voice}` +
     (cut ? `<p class="sum-vale warn">⚖ three marks — the desk closes your file</p>` : "") +
     (hits === 5 && !cut ? `<span class="night-seal" aria-hidden="true">NIGHT CLEAR</span>` : "") +
