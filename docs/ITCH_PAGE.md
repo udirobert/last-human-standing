@@ -60,7 +60,7 @@ but people explain themselves. Spot the machine.*
 
 You work the night desk. Five filings a night, each stamped with a
 postmark — and one filer is a machine wearing a colleague's face. The docket ledger puts all five trips side by side. A
-person's oddity always has a reason written on the paper. Its doesn't.
+person's oddity has a reason written on the paper that truly fits the numbers. Its doesn't — even when it has learned to forge the clerk's words.
 Stamp it `SUS`, point at the field that gives it away, and the catch is
 yours. Every night it shifts: a new face, a new kind of lie. Miss three
 and you're cut. When the week ends, you read its final proof — and you
@@ -73,7 +73,7 @@ card — LATENCY · ORIGIN · RELAYS · RECEIPT — printed the same for every
 filer, nothing flagged. People file from somewhere: lag on the wire, a
 gate outside, relays, a receipt that comes after. And when a person's
 postmark *is* odd, the clerk's note says why — hand-delivered, walked in,
-priority queue. **The machine's oddity has no excuse.**
+priority queue. **The machine's contradiction has no honest excuse.**
 
 Clear people `HUMAN` as you read; when the postmark gives the machine
 away, stamp it `SUS` (`H`/`S`/`←`/`→`). `SUS` is an accusation, and an
@@ -87,12 +87,12 @@ strike. **Three strikes and the desk closes your file.**
 filed that night — and a new kind of lie:
 
 - **Night 1** — learn the network law: on the same exact line, more stops take longer.
-- **Night 2** — people file odd too. Theirs is explained on the paper.
+- **Night 2** — people break the route law too — but a genuine express note fits the numbers. Theirs is explained; the machine's isn't.
 - **Night 3** — its postmark looks ordinary alone, but it contradicts the other
   rows and sometimes the story on the card.
 - **Night 4** — it has run out of new numbers. Open **its file** (`F`):
   one of tonight's postmarks repeats something it filed before.
-- **Night 5** — everything it has ever tried, once more.
+- **Night 5** — everything it has ever tried, once more — including a forged express note on a trip that is not express.
 
 Nothing is hidden and nothing is flagged for you. Every catch is a
 deduction you can explain in one sentence — and the verdict says it back.

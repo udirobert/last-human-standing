@@ -2505,7 +2505,39 @@ function paintLedger() {
       ledgerRowClick(+row.dataset.i);
     });
   });
+  paintEvidenceThread(box, rowsEl, relationalCatch);
 }
+
+function paintEvidenceThread(box, rowsEl, relationalCatch) {
+  box.querySelectorAll(".ledger-thread").forEach((x) => x.remove());
+  if (!relationalCatch || relationalCatch.linkIdx === null || relationalCatch.linkIdx === undefined) return;
+  const mi = G.auditSubs.indexOf(relationalCatch), li = relationalCatch.linkIdx;
+  const a = rowsEl.querySelector(`.ledger-row[data-i="${mi}"]`);
+  const b = rowsEl.querySelector(`.ledger-row[data-i="${li}"]`);
+  if (!a || !b) return;
+  const br = box.getBoundingClientRect(), ar = a.getBoundingClientRect(), cr = b.getBoundingClientRect();
+  const w = Math.max(1, br.width || box.clientWidth || 1), h = Math.max(1, br.height || box.clientHeight || 1);
+  const x = 7;
+  const y1 = Math.max(8, ar.top - br.top + ar.height / 2);
+  const y2 = Math.max(8, cr.top - br.top + cr.height / 2);
+  const dy = y2 - y1;
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("class", "ledger-thread");
+  svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+  svg.setAttribute("width", w);
+  svg.setAttribute("height", h);
+  svg.setAttribute("aria-hidden", "true");
+  const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  path.setAttribute("d", `M ${x} ${y1.toFixed(1)} C 1 ${(y1 + dy * .28).toFixed(1)}, 1 ${(y2 - dy * .28).toFixed(1)}, ${x} ${y2.toFixed(1)}`);
+  svg.appendChild(path);
+  [y1, y2].forEach((y) => {
+    const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    dot.setAttribute("cx", x); dot.setAttribute("cy", y.toFixed(1)); dot.setAttribute("r", "2.4");
+    svg.appendChild(dot);
+  });
+  box.appendChild(svg);
+}
+
 function firstUnresolvedCase(from = -1) {
   const n = (G.auditSubs || []).length;
   for (let step = 1; step <= n; step++) {
@@ -2588,7 +2620,7 @@ function renderCase() {
   // Last night's face and result come from nightOutcome (persisted), so a
   // resumed week writes the same lines. Night zero shows nothing.
   const prevNight = G.day > 0 ? G.nightOutcome[G.day - 1] : null;
-  const psTxt = sub.pick && !sub.pendingFlag && !G.coldOpen && G.mode !== "machine"
+  const psTxt = sub.pick && !sub.pendingFlag && !sub.pendingLink && !G.coldOpen && G.mode !== "machine"
     ? LOGIC.psLine(sub.filer, G.day, {
         isMachine: isBot,
         usedLastNight: !!prevNight && prevNight.face === sub.filer,
@@ -2597,7 +2629,7 @@ function renderCase() {
 
   const struck = (s) => s.struck ? " · STRIKE · under review" : "";
   let reason = "";
-  if (sub.pick && !sub.pendingFlag) {
+  if (sub.pick && !sub.pendingFlag && !sub.pendingLink) {
     if (isBot) {
       if (sub.pick === "SUS" && sub.correct) {
         reason = `⚡ ${explainEvidence(sub, evidenceForKey(sub, sub.flagKey))} · +${sub.earned || 100}`;
@@ -2652,7 +2684,7 @@ function renderCase() {
         ${psTxt ? `<span class="ps-slip">P.S. ${psTxt}</span>` : ""}
       </div>
       <div class="name">${sub.card.name}</div>
-      ${sub.pick && !sub.pendingFlag ? `<p class="case-verdict ${sub.preStamped ? "prev" : sub.correct ? "ok" : "bad"}">${sub.preStamped ? "PREVIOUS SHIFT" : sub.correct ? "RIGHT" : "WRONG"}</p>
+      ${sub.pick && !sub.pendingFlag && !sub.pendingLink ? `<p class="case-verdict ${sub.preStamped ? "prev" : sub.correct ? "ok" : "bad"}">${sub.preStamped ? "PREVIOUS SHIFT" : sub.correct ? "RIGHT" : "WRONG"}</p>
         <p class="case-reason">${sub.preStamped === "echo"
           ? "the desk already ruled on this one — your argument, its verdict"
           : sub.preStamped
@@ -2677,7 +2709,7 @@ function renderCase() {
         <span class="flag-q">${TEL_LABEL[sub.flagKey]} is only impossible beside another filing — tap the corroborating row in the docket above.</span>
       </div>` : ""}
       ${sub.pick ? `<div class="case-stamp ${sub.pick.toLowerCase()}" style="transform:rotate(${sub.stampRot}deg)">${sub.pick}</div>` : ""}
-      ${sub.pick && !sub.correct && !sub.pendingFlag ? `<p class="case-cont">tap or press any key to continue</p>` : ""}
+      ${sub.pick && !sub.correct && !sub.pendingFlag && !sub.pendingLink ? `<p class="case-cont">tap or press any key to continue</p>` : ""}
     </div>`;
   const kh = $("auditKeyHint");
   if (kh) kh.classList.toggle("hidden", G.auditTotal > 0 || G.coldOpen);
@@ -3116,6 +3148,10 @@ function paintAuditSummary() {
   if (hits === 5) later(() => thunderRoll(0.16), 700); // the storm answers a clear night
   const cut = G.strikes >= 3 && G.status === "player";
   const autoCleared = G.auditSubs.filter((x) => x.autoCleared).length;
+  const catchEv = botSub && botSub.pick === "SUS" && botSub.correct ? evidenceForKey(botSub, botSub.flagKey) : null;
+  const proof = catchEv && isRouteEvidence(catchEv)
+    ? `<p class="sum-proof">proof — ${explainEvidence(botSub, catchEv)}. Without ${botSub.filer}, that line is back in order.</p>`
+    : "";
   const tiles = G.auditSubs.map((x) => {
     const unmask = x.bot && !!x.pick;
     const walked = x.bot && x.pick === "HUMAN";
@@ -3130,6 +3166,7 @@ function paintAuditSummary() {
     <p class="sum-pts" data-pts="${pts}">night +0 pts</p>
     ${hits === 5 ? `<p class="sum-effect">flawless${G.strikeCleared ? " · a strike cleared" : " · +50"}</p>` : ""}
     ${autoCleared ? `<p class="sum-effect">${autoCleared} cleared by elimination</p>` : ""}
+    ${proof}
     ${voice}` +
     (cut ? `<p class="sum-vale warn">⚖ three marks — the desk closes your file</p>` : "") +
     (hits === 5 && !cut ? `<span class="night-seal" aria-hidden="true">NIGHT CLEAR</span>` : "") +

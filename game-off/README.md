@@ -15,17 +15,19 @@ person just after you judged them.
 You work the night desk. Five papers come in a night, each carrying a
 strip that shows **how it got here** — TRAVEL TIME · SENT FROM · STOPS ·
 ARRIVED. One sender is a machine using a regular's name, and the trip is
-the only testimony: a human oddity has a reason written on the paper —
-the machine's doesn't.
+the only testimony: a human oddity has a reason written on the paper
+that truly fits it — the machine's contradiction doesn't, however
+ordinary it looks alone.
 **Spot the machine. Three strikes and you're cut.**
 
 One docket, one machine — it wears a **different face every night** (a
 seeded permutation of the five senders, so today's faces are the same for
 everyone who clocks in), and the face's real owner never files. Learning
-a face buys you nothing — **the tell changes class each night**: odd
-fields, then oddities that only count because the paper doesn't excuse
-them, then trips that read clean but contradict the story, then a
-travel time repeated from its own file (**F** opens it). When the story week
+a face buys you nothing — **the week escalates the comparison**: exact
+route copies, express human decoys whose notes genuinely fit, a second
+witness in a story or arrival time, a travel time repeated from its own
+file (**F** opens it), and finally a machine that has learned to forge
+the clerk's vocabulary. When the story week
 closes, the desk keeps running: **overtime** deals a fresh five-night
 run from a generated docket (new faces included) — a second daily
 ritual next to the week.
@@ -81,13 +83,15 @@ python3 -m http.server 8000
   - `SENT FROM` — usually the kind that matches
     the story: an indoor line indoors, a street mailbox outdoors; inside
     this office is locked at night.
-  - `STOPS` — how many stops it made on the way. Usually **2 or more**.
+  - `STOPS` — how many stops it made on the way. Usually **1 or more**.
   - `ARRIVED` — when the desk logged it. Usually **after it was
     sent**.
   The rules of the desk: **every human oddity has an excuse written on
-  the paper**, and **on the same exact line, more stops take longer** — the clerk's marginal note. A strange line *with* its
-  excuse is a person being human; a strange line *without* one is the
-  machine. Later nights ask more: a street mailbox on an indoor story,
+  the paper that truly fits the numbers**, and **on the same exact line,
+  more stops take longer unless the over-stopped trip is genuinely
+  express**. A strange line *with* a fitting excuse is a person being
+  human; a contradiction without one is the machine. Later nights ask
+  more: a street mailbox on an indoor story,
   an arrival logged before the paper was sent, a route that cannot stand
   beside the other filings, a travel time the
   machine has already sent — check its file (`F`). Everything else is

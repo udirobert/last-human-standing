@@ -143,16 +143,22 @@ const unjudgedBeforeCatch = G().auditSubs.filter((s, i) => i !== botIdx && !s.pi
 window.flagField(tellKey);
 await sleep(300);
 ok("relational accusation asks for corroboration", G().auditSubs[botIdx].pendingLink === true && $("#docketLedger").classList.contains("link-mode"));
-d.querySelector(`#ledgerRows .ledger-row[data-i="${routeEv.others[0]}"]`).click();
+d.querySelector(`#ledgerRows .ledger-row[data-i="${routeEv.others[1] || routeEv.others[0]}"]`).click();
 await sleep(3400); // the catch dwell, slide-out, then auto-advance
 const catchSub = G().auditSubs[botIdx];
 const autoSubs = G().auditSubs.filter((s) => s.autoCleared);
 ok("correct link upholds the catch (+125 bounty)", catchSub.correct === true && catchSub.earned === 125);
+ok("the chosen corroborator is the one recorded", catchSub.linkIdx === (routeEv.others[1] || routeEv.others[0]));
 ok("correct catch clears the remaining tray by elimination",
   unjudgedBeforeCatch > 0 && autoSubs.length === unjudgedBeforeCatch &&
   autoSubs.every((s) => s.pick === "HUMAN" && s.correct === true));
 ok("elimination closes the tray without re-reading cleared papers",
   !$("#auditSummary").classList.contains("hidden"));
+ok("summary states the route proof", (() => {
+  const el = $("#auditSummary .sum-proof");
+  const cited = G().auditSubs[catchSub.linkIdx];
+  return !!(el && el.textContent.includes("back in order") && cited && el.textContent.includes(cited.filer));
+})());
 ok("vale caught logged", G().valeCaught === 1);
 ok("no strike for the catch", G().strikes === strikes0 + 2);
 
@@ -181,6 +187,8 @@ await sleep(200);
 window.flagField(G().auditSubs[botIdx].tel.tells[0]);
 await sleep(180);
 ok("link step waits for corroboration", G().auditSubs[botIdx].pendingLink === true);
+ok("link step shows no premature WRONG verdict", !$(".case-verdict") && !$(".case-reason"));
+ok("link step does not reveal the post-stamp P.S.", !$(".ps-slip"));
 // mid-accusation resume: schema v4 restores the second step, not a resolved stamp
 let rawSave = null; try { rawSave = window.localStorage.getItem("night-shift-save-v4"); } catch { /* jsdom file:// may deny storage */ }
 if (rawSave) {
@@ -229,6 +237,7 @@ ok("correct link is the catch — no field menu", G().auditSubs[botIdx].correct 
     rows[botIdx].classList.contains("correct") && other && other.classList.contains("correct"));
   ok("relational catch rings the linked evidence cells",
     !!(rows[botIdx].querySelector(".cell-ring.ok") && other && other.querySelector(".cell-ring.ok")));
+  ok("relational catch draws the evidence thread", !!$("#docketLedger .ledger-thread"));
 }
 ok("arm + linked SUS pays the bounty", G().score === scoreArm + 125 && G().valeCaught === vc0 + 1);
 ok("arm + SUS on a real tell costs no strike", G().strikes === strikesArm);

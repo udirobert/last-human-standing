@@ -38,6 +38,7 @@ const routeTypes = { "route-copy": 0, "route-inversion": 0 };
 const seats = [0, 0, 0, 0, 0];
 const corroboratorCounts = [];
 let repeatN = 0, repeatOK = 0, copyN = 0, copyExact = 0;
+let routeDecoyN = 0, blindDecoySolves = 0, forgedExpressN = 0;
 
 for (let seed = 0; seed < N; seed++) {
   const machineFile = [];
@@ -90,7 +91,7 @@ for (let seed = 0; seed < N; seed++) {
     const typOdd = {
       latency: (t) => { const x = /^([\d.]+)ms$/.exec(t.latency); return !!x && +x[1] < 110; },
       origin: (t) => t.origin === "GATE 0",
-      hops: (t) => parseInt(t.hops, 10) < 2,
+      hops: (t) => parseInt(t.hops, 10) < 1,
       receipt: (t, f) => { const x = /\+(\d+)h(\d+)m/.exec(t.receipt); return !!x && (+x[1]) * 60 + (+x[2]) <= f; },
     };
     let excused = 0;
@@ -128,6 +129,26 @@ for (let seed = 0; seed < N; seed++) {
       if (machineFile.some((e) => e.tel.latency === marks[botI].tel.latency)) repeatOK++;
     }
 
+    // The express decoy is a real trap, not noise: strip the notes and the
+    // route web no longer has a unique solution. Reading the clerk is what
+    // repairs the human violation while leaving the machine exposed.
+    const stripped = tels.map((t) => ({ ...t, note: undefined }));
+    const routeDecoy = marks.some((m, i) => !cases[i].bot &&
+      m.note === LOGIC.EXCUSE_NOTES.latency &&
+      LOGIC.oddField("latency", m.tel, m.filedMin) &&
+      marks.some((x, j) => j !== i && !cases[j].bot && x.tel.origin === m.tel.origin &&
+        !LOGIC.routeConsistentPair(stripped[i], stripped[j])));
+    if (routeDecoy) {
+      routeDecoyN++;
+      const blind = LOGIC.routeSuspects(stripped);
+      if (blind.length === 1 && blind[0] === botI) blindDecoySolves++;
+    }
+    if (d === 4 && marks[botI].note === LOGIC.EXCUSE_NOTES.latency) {
+      forgedExpressN++;
+      assert(!LOGIC.oddField("latency", marks[botI].tel, marks[botI].filedMin),
+        `s${seed} d${d}: forged express machine is genuinely express-fast`);
+    }
+
     // bots under the game's strike pressure
     const publicRel = LOGIC.relationalEvidence(tels);
     if (publicRel && publicRel.index === botI) readerCaught++;
@@ -161,6 +182,8 @@ console.log(`  corroborators/machine: min ${Math.min(...corroboratorCounts)} · 
 console.log(`  route-copy exact duplicate observed: ${copyExact}/${copyN}`);
 console.log(`  excused humans/night ${excusedCounts.map((t) => (t / N).toFixed(2)).join(" ")}`);
 console.log(`  night-four repeat in file: ${repeatOK}/${repeatN}`);
+console.log(`  express route decoys: ${routeDecoyN} · note-blind solves ${blindDecoySolves}`);
+console.log(`  night-five forged express notes: ${forgedExpressN}/${N}`);
 console.log(`  SCANNER perfect weeks: ${scannerPerfect}/${N}`);
 console.log(`  SCANNER reaches 3 strikes: ${scannerCut}/${N}`);
 console.log(`  SCANNER machines missed: ${scannerMisses}/${machines}`);
@@ -173,6 +196,9 @@ assert(scannerCut / N > 0.9, "scanner should usually be cut by strike pressure")
 assert(scannerMisses / machines > 0.5, "scanner must miss most relational machines");
 assert(repeatOK === repeatN, "night-four repetition is not always genuine");
 assert(copyExact === copyN, "route-copy lacks an exact duplicate");
+assert(routeDecoyN > N, "express route decoys are too rare to shape the week");
+assert(blindDecoySolves === 0, "note-blind route reading still solves an express-decoy night");
+assert(forgedExpressN > N * 0.35, "night-five forged express camouflage is too rare");
 assert(Math.min(...corroboratorCounts) >= 2, "a machine has fewer than two corroborators");
 assert(seats.every((n) => n > N * 0.8 && n < N * 1.2), `bot seat distribution far from uniform: ${seats}`);
 

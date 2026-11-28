@@ -109,7 +109,7 @@ for (let t = 0; t < 12; t++) {
   ok(`seed ${t}: every human row is normal for its card`,
     rows.filter((r) => r !== crow).every((r) =>
       parseInt(r.tel.latency) >= 110 &&
-      +r.tel.hops >= 2 && +r.tel.hops <= 5 &&
+      +r.tel.hops >= 1 && +r.tel.hops <= 5 &&
       ["latency", "origin", "hops", "receipt"].every((k) =>
         !LOGIC().oddField(k, r.tel, r.filedMin))));
 

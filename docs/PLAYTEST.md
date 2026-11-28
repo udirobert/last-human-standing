@@ -97,11 +97,18 @@ paid off — and whether night 1 holds once the training wheels come off.
    isolated scanning.
 5. "Did the excused human oddities feel fair?" They should distinguish
    *odd but explained* from *locally plausible but impossible beside the
-   other rows*.
-6. "Could you read and use the ledger on your screen?" Note device and
+   other rows*. If they met an express route, ask: "Why was the fast
+   over-stopped human legal?" They should mention the note fitting the
+   numbers, not merely the presence of a note.
+6. "Did you ever distrust a clerk's note?" Night five may forge the
+   express vocabulary on a trip that is not genuinely express-fast. The
+   desired read is quantitative: the words do not fit the numbers.
+7. "Could you read and use the ledger on your screen?" Note device and
    window size. Mobile scroll is acceptable; hidden stamp controls or
    horizontal overflow are not.
-7. "Did clearing the tray after the catch feel sharp, or too short?"
+8. "Did the night-summary proof make the catch clearer or more
+   satisfying?" It should let them repeat the deduction in one sentence.
+9. "Did clearing the tray after the catch feel sharp, or too short?"
    Elimination is intentional once the only machine is proven; watch for
    lost closure rather than lost difficulty.
 

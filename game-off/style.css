@@ -1473,7 +1473,12 @@ body[data-shift="night"] #docket td.c-stamp.sus { box-shadow: inset 0 0 0 999px 
 #auditSummary > *:nth-child(4) { animation-delay: .32s; }
 @keyframes sumrise { from { opacity: 0; transform: translateY(8px); } }
 #auditSummary .sum-line { font-size: 20px; letter-spacing: .12em; color: var(--ink); }
-#auditSummary .sum-effect { font-size: 12px; color: var(--accent); margin-top: 8px; letter-spacing: .08em; }
+#auditSummary .sum-proof {
+  margin: 5px auto 0; max-width: 520px; color: var(--amber, #e8b34b);
+  font-family: ui-monospace, monospace; font-size: 10.5px; line-height: 1.45;
+  letter-spacing: .025em; text-transform: none;
+}
+.sum-effect { font-size: 12px; color: var(--accent); margin-top: 8px; letter-spacing: .08em; }
 #auditSummary .sum-wire { font-size: 10.5px; font-family: ui-monospace, monospace; color: var(--faint, #899bb5); margin-top: 6px; letter-spacing: .08em; }
 #auditSummary .sum-vale { font-size: 11px; font-family: ui-monospace, monospace; margin-top: 10px; letter-spacing: .06em; }
 #auditSummary .sum-vale.ok { color: var(--amber, #e8b34b); }
@@ -3767,6 +3772,7 @@ body[data-phase="audit"] #auditPhase.compact #auditHint { margin-top: 2px; }
  * Five aligned postmark rows. It never solves the route web — it only puts
  * the numbers close enough together that the player can. */
 #docketLedger {
+  position: relative;
   width: min(100%, 720px); margin: 6px auto 12px;
   border: 1px solid rgba(180, 150, 94, .34); border-radius: 5px;
   background:
@@ -3825,6 +3831,23 @@ body[data-phase="audit"] #auditPhase.compact #auditHint { margin-top: 2px; }
   background: rgba(217,106,90,.12);
 }
 .ledger-row.evidence-linked { box-shadow: inset 3px 0 var(--amber, #e8b34b); }
+.ledger-thread {
+  position: absolute; inset: 0; z-index: 4; pointer-events: none;
+  overflow: visible; opacity: .92; filter: drop-shadow(0 0 3px rgba(217,106,90,.45));
+}
+.ledger-thread path {
+  fill: none; stroke: rgba(217,106,90,.86); stroke-width: 2.1; stroke-linecap: round;
+  stroke-dasharray: 5 4; animation: thread-pull .55s ease-out both;
+}
+.ledger-thread circle { fill: var(--red); stroke: rgba(40,20,16,.8); stroke-width: .7; }
+@keyframes thread-pull {
+  from { stroke-dashoffset: 28; opacity: 0; }
+  to { stroke-dashoffset: 0; opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ledger-thread path { animation: none; }
+}
+
 @media (max-width: 640px) {
   #docketLedger { margin-bottom: 9px; }
   .dl-head { align-items: flex-start; flex-direction: column; gap: 2px; }
