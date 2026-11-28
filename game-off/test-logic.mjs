@@ -189,8 +189,8 @@ assert(LOGIC.clock(360) === "12:00 am", "clock midnight");
 assert(LOGIC.clock(0) === "6:00 pm", "clock zero = 6 pm");
 assert(LOGIC.clock(1080) === "12:00 pm", "clock noon");
 
-assert(LOGIC.say("latency", { latency: "3ms" }) === "0.003 sec", "say latency 3ms");
-assert(LOGIC.say("latency", { latency: "217ms" }) === "0.217 sec", "say latency 217ms");
+assert(LOGIC.say("latency", { latency: "3ms" }) === "3 min", "say latency 3ms");
+assert(LOGIC.say("latency", { latency: "217ms" }) === "3h37m", "say latency 217ms");
 assert(LOGIC.say("origin", { origin: "GATE 0" }) === "inside this office", "say GATE 0");
 assert(LOGIC.say("origin", { origin: "EXT GATE 4" }) === "indoor line 4", "say EXT GATE");
 assert(LOGIC.say("origin", { origin: "STREET BOX 6" }) === "street mailbox 6", "say STREET BOX");
@@ -220,10 +220,10 @@ assert(LOGIC.NEUTRAL_NOTES.length === 6, "NEUTRAL_NOTES length unchanged");
   const indoorCard = { tags: { setting: "indoor" } };
   const outdoorCard = { tags: { setting: "outdoor" } };
   assert(LOGIC.explainGround("latency", indoorCard, 500, { latency: "3ms" }, "x", [])
-    === "TRAVEL TIME 0.003 sec — nothing crosses the city that fast", "verdict: fast latency");
+    === "TRAVEL TIME 3 min — nothing crosses the city that fast", "verdict: fast latency");
   assert(LOGIC.explainGround("latency", indoorCard, 500, { latency: "213ms" }, "x",
     [{ night: 2, tel: { latency: "213ms" } }])
-    === "TRAVEL TIME 0.213 sec — exactly what it sent on night 2", "verdict: repeated latency");
+    === "TRAVEL TIME 3h33m — exactly what it sent on night 2", "verdict: repeated latency");
   assert(LOGIC.explainGround("origin", indoorCard, 500, { origin: "GATE 0" }, "x", [])
     === "SENT FROM inside this office — it's locked at night", "verdict: GATE 0");
   assert(LOGIC.explainGround("origin", indoorCard, 500, { origin: "STREET BOX 3" }, "x", [])

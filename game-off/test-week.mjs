@@ -79,6 +79,12 @@ async function workNight(mode) {
       await sleep(150);
       const tell = sub.tel.tells[0];
       window.flagField(tell);
+      await sleep(100);
+      if (sub.pendingLink) {
+        const ev = sub.tel.evidence.find((e) => e.type === "route-copy" || e.type === "route-inversion");
+        window.linkEvidence(ev.others[0]);
+        await sleep(120);
+      }
       if (sub.correct) caught = true;
       jargon(`case ${i + 1} verdict`);
       const ps = $("#caseCard .ps-slip");
@@ -89,7 +95,9 @@ async function workNight(mode) {
     } else if (sub.bot && mode === "wave") {
       window.stamp("HUMAN");
       jargon(`case ${i + 1} verdict`);
-      await sleep(1700);
+      await sleep(700);
+      click($("#caseCard")); // a wave-through is a wrong stamp: it waits for a tap
+      await sleep(500);
     } else if (mode === "wave" && psChecked === 0 && !sub.bot) {
       // a wrong SUS on a person: strike and "under review"
       window.stamp("SUS");
@@ -189,7 +197,7 @@ for (let n = 0; n < 5; n++) {
   }
   // a save on the panel is still the summary's save — resume lands there
   let savePhase = "unreadable";
-  try { savePhase = JSON.parse(window.localStorage.getItem("night-shift-save-v3") || "null")?.phase; } catch { /* jsdom file:// has no storage */ }
+  try { savePhase = JSON.parse(window.localStorage.getItem("night-shift-save-v4") || "null")?.phase; } catch { /* jsdom file:// has no storage */ }
   ok("save on the panel stays resumable (phase audit)",
     savePhase === "audit" || savePhase === "unreadable");
   click($("#story")); // Continue →

@@ -131,7 +131,7 @@ ok("coach docks in-flow at this width (no card overlay)",
 ok("step 1 highlights the stub", !!$(".case-stub.coach-hi"));
 ok("stamps disabled before the live step", $("#susBtn").disabled && $("#humanBtn").disabled);
 ok("usually baseline prints on night zero",
-  $$(".tel-us").length === 4 && /0.1 sec or more/.test($$(".tel-us")[0].textContent));
+  $$(".tel-us").length === 4 && /1h50m or more/.test($$(".tel-us")[0].textContent));
 ok("indoor filing baseline reads indoor line",
   /usually an indoor line/.test($(".tel-row[data-tel='origin'] .tel-us")?.textContent || ""));
 ok("postmark stub present", !!$(".case-stub.read-2"));
@@ -223,10 +223,10 @@ const nightOneDocket = G().auditSubs.map((s) => [s.filer, s.bot]).flat().join(",
 // — the night-one nudge: fires on the first real night only
 window.eval("NUDGE_MS = 60; armNudge()");
 await sleep(300);
-ok("nudge prints on night one when idle", /usually/.test(($("#auditHint") || {}).textContent || ""));
+ok("nudge prints on night one when idle", /same line|More stops/.test(($("#auditHint") || {}).textContent || ""));
 window.eval("NUDGE_MS = 60; G.auditSubs[0].nudged = false; G.day = 1; renderCase();");
 await sleep(300);
-ok("nudge does not fire on night two", !/usually.*Tap the one/.test(($("#auditHint") || {}).textContent || ""));
+ok("nudge does not fire on night two", !/same line|More stops/.test(($("#auditHint") || {}).textContent || ""));
 window.eval("G.day = 0; renderCase();");
 ok("usually baseline absent on night two", (function () {
   window.eval("G.day = 1; renderCase()");

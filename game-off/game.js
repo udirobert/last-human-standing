@@ -439,7 +439,7 @@ const INSTR = {
   day1: "What do ARIA's approvals share that her rejections lack? SHIFT narrows the desk to one column.",
   dayLiar: "Deduce ARIA's secret rule. SHIFT cycles the column. ⚠ One ruling below is a clerical error — tap it for +100.",
   verdict: "The rule is unsealed. Here's how your card did.",
-  night: "Five papers, one is a machine’s. Clear people HUMAN; circle the machine’s line and stamp SUS. A catch clears the rest.",
+  night: "Five papers, one is a machine’s. Compare the docket rows. Circle the line that cannot stand beside the others, stamp SUS, then cite the filing it contradicts.",
   coldCatch: "Tap what's wrong. Then stamp SUS.",
   finale: "Its last filing. Cut it — or let it belong.",
   forge: "The proof is filed. Now forge its trip — 1–4 patch a line, Enter transmits. Unspent cover banks overnight.",
@@ -2257,7 +2257,8 @@ function drawSlipLink(k) {
 function clearRestByElimination() {
   if (G.coldOpen || G.mode === "machine") return 0;
   let cleared = 0;
-  for (let i = G.auditIdx + 1; i < G.auditSubs.length; i++) {
+  for (let i = 0; i < G.auditSubs.length; i++) {
+    if (i === G.auditIdx) continue;
     const s = G.auditSubs[i];
     if (!s || s.pick) continue;
     s.pick = "HUMAN";
@@ -2274,6 +2275,28 @@ function clearRestByElimination() {
   if (cleared) wire(`✓ ${cleared} cleared by elimination`);
   return cleared;
 }
+function evidenceForKey(sub, k) {
+  const evs = (sub && sub.tel && sub.tel.evidence) || [];
+  const found = evs.find((e) => e && (e.keys || []).includes(k));
+  if (found) return found;
+  if (sub && sub.tel && (sub.tel.tells || []).includes(k))
+    return { type: "absolute", keys: [k], others: [] };
+  return null;
+}
+function firstEvidence(sub) {
+  const evs = (sub && sub.tel && sub.tel.evidence) || [];
+  if (evs.length) return evs[0];
+  const k = sub && sub.tel && sub.tel.tells && sub.tel.tells[0];
+  return k ? { type: "absolute", keys: [k], others: [] } : null;
+}
+function explainEvidence(sub, ev) {
+  if (!ev) return "no grounds — a hunch, not a catch";
+  if (LOGIC.explainEvidence) return LOGIC.explainEvidence(ev, sub, G.auditSubs, G.machineFile);
+  return LOGIC.explainGround(ev.keys[0], sub.card, sub.filedMin, sub.tel, sub.note, G.machineFile);
+}
+function isRouteEvidence(ev) {
+  return !!(ev && (ev.type === "route-copy" || ev.type === "route-inversion"));
+}
 function flagField(k) {
   const sub = G.auditSubs[G.auditIdx];
   if (!sub || !sub.pendingFlag) return;
@@ -2281,7 +2304,34 @@ function flagField(k) {
   sub.flagTried = true;
   sub.flagKey = k || null;
   sub.armed = null;
-  const caught = isMachine(sub) && !!k && sub.tel.tells.includes(k);
+  sub.linkIdx = null;
+  const ev = k ? evidenceForKey(sub, k) : null;
+
+  // relational evidence cannot be accused in one step: the player must cite
+  // the filing that makes the first one impossible. The ledger is the answer.
+  if (isMachine(sub) && isRouteEvidence(ev)) {
+    sub.pendingLink = true;
+    wire(`· ${TEL_LABEL[k]} is locally ordinary — which filing does it contradict?`);
+    setValeDissonance(false);
+    renderCase();
+    persist();
+    return;
+  }
+  resolveAccusation(sub);
+}
+function linkEvidence(i) {
+  const sub = G.auditSubs[G.auditIdx];
+  if (!sub || !sub.pendingLink) return;
+  sub.pendingLink = false;
+  sub.linkIdx = i;
+  resolveAccusation(sub);
+}
+function resolveAccusation(sub) {
+  const k = sub.flagKey;
+  const ev = k ? evidenceForKey(sub, k) : null;
+  const relational = isRouteEvidence(ev);
+  const linkOk = !relational || (ev.others || []).includes(sub.linkIdx);
+  const caught = isMachine(sub) && !!k && !!ev && linkOk;
   setValeDissonance(false);
   // night zero is the lesson, not the test: a wrong field re-asks instead
   // of resolving — the catch has to be pointed at the impossible, once.
@@ -2292,13 +2342,16 @@ function flagField(k) {
     return;
   }
   if (caught) {
+    const relationalCatch = relational && linkOk;
+    const pts = relationalCatch ? 125 : 100;
     sub.correct = true;
-    sub.earned = 100;
+    sub.earned = pts;
+    sub.relationalCatch = relationalCatch;
     G.flagHits++;
     G.auditHitsToday++;
     G.auditHits++;
-    G.nightPoints += 100;
-    G.score += 100;
+    G.nightPoints += pts;
+    G.score += pts;
     G.valeCaught++;
     // the dissonance is the sting after the catch — never a tell before it
     setValeDissonance(true);
@@ -2307,7 +2360,7 @@ function flagField(k) {
     later(() => thunderRoll(0.14), 550); // and the sky, faintly, agrees
     const priorTells = G.tellHistory.filter((t) => t === k).length;
     G.tellHistory.push(k);
-    wire(`⚡ caught · ${TEL_LABEL[k]} ${say(k, sub.tel, sub.filedMin)} · +100${priorTells ? " · again" : ""}`);
+    wire(`⚡ caught · ${explainEvidence(sub, ev)} · +${pts}${priorTells ? " · again" : ""}`);
     ariaSay(G.coldOpen ? ARIA.coldCompare : [
       "You caught something my code couldn't see.",
       "ANOMALY QUARANTINED. Well read."
@@ -2316,12 +2369,15 @@ function flagField(k) {
   } else {
     sub.correct = false;
     sub.earned = 0;
-    // a hunch aimed at a human is a wrong stamp — the desk keeps a count;
-    // a hunch aimed at the machine saw it but misnamed the field
-    if (!isMachine(sub) && !G.coldOpen && G.mode !== "machine" && G.status === "player" && G.strikes < 3) {
+    // a wrong corroborator is a false accusation even when the right paper
+    // is under the stamp: the deduction, not just the suspicion, failed
+    const failedLink = relational && !linkOk;
+    if ((!isMachine(sub) || failedLink) && !G.coldOpen && G.mode !== "machine" && G.status === "player" && G.strikes < 3) {
       G.strikes++;
       sub.struck = true;
-      wire(`✗ ${sub.filer} — strike · under review`);
+      wire(failedLink
+        ? `✗ wrong corroborator — ${G.auditSubs[sub.linkIdx] ? G.auditSubs[sub.linkIdx].filer : "that filing"} does not prove it · strike`
+        : `✗ ${sub.filer} — strike · under review`);
     } else {
       wire(`✗ ${sub.filer} — no grounds`);
     }
@@ -2355,10 +2411,11 @@ function flagField(k) {
         burstAt(cardEl, "paper", 20); // the catch tears the page a little
         const pop = document.createElement("div");
         pop.className = "catch-pop";
-        pop.textContent = "+100 · ANOMALY";
+        pop.textContent = sub.relationalCatch ? "+125 · LINKED" : "+100 · ANOMALY";
         cardEl.appendChild(pop);
         later(() => pop.remove(), 1400);
       }
+      paintLedger();
     }, 380);
     later(nextCase, G.coldOpen || G.mode === "machine" ? 1750 : 2600); // the P.S. gets a full read
   } else {
@@ -2383,6 +2440,106 @@ function renderNightOrder() {
   $("deskBar").classList.add("hidden");
 }
 
+/* ---------- the docket ledger ----------
+ * The whole tray is visible from the first beat. The ledger aligns the
+ * postmarks; the card remains the tactile reading surface. Clicking a row
+ * inspects that filing — nonlinear navigation is the point. During a
+ * relational accusation the same rows become the corroboration choices. */
+function ledgerActive() {
+  return !G.coldOpen && (G.auditSubs || []).length === 5 && G.phase === "audit";
+}
+function paintLedger() {
+  const box = $("docketLedger"), rowsEl = $("ledgerRows");
+  if (!box || !rowsEl) return;
+  if (!ledgerActive()) { box.classList.add("hidden"); return; }
+  box.classList.remove("hidden");
+  const cur = G.auditSubs[G.auditIdx];
+  const linking = !!(cur && cur.pendingLink);
+  box.classList.toggle("link-mode", linking);
+  $("ledgerPrompt").textContent = linking
+    ? `which filing contradicts ${cur.filer}'s ${TEL_LABEL[cur.flagKey] || "trip"}? tap its row`
+    : "compare the rows — one trip does not survive the others";
+  const relationalCatch = G.auditSubs.find((x) => x.bot && x.pick === "SUS" && x.correct && x.relationalCatch);
+  const catchEv = relationalCatch ? evidenceForKey(relationalCatch, relationalCatch.flagKey) : null;
+  const ringKeys = new Set(catchEv && isRouteEvidence(catchEv) ? catchEv.keys || [] : []);
+  const ringRows = new Set();
+  if (relationalCatch) {
+    ringRows.add(G.auditSubs.indexOf(relationalCatch));
+    if (relationalCatch.linkIdx !== null && relationalCatch.linkIdx !== undefined) ringRows.add(relationalCatch.linkIdx);
+  }
+  const cellClass = { latency: "lr-time", origin: "lr-origin", hops: "lr-hops", receipt: "lr-route" };
+  const cellCls = (i, k) => ringRows.has(i) && ringKeys.has(k) ? " cell-ring ok" : "";
+  rowsEl.innerHTML = G.auditSubs.map((s, i) => {
+    const state = s.autoCleared ? "cleared"
+      : s.pick ? `${s.pick}${s.correct === false ? " ✗" : s.correct ? " ✓" : ""}`
+      : i === G.auditIdx ? "reading" : "·";
+    const cls = [
+      "ledger-row",
+      i === G.auditIdx ? "current" : "",
+      s.pick ? `stamped-${s.pick.toLowerCase()}` : "unread",
+      s.correct === true ? "correct" : "",
+      s.correct === false ? "bad" : "",
+      s.autoCleared ? "cleared" : "",
+      s.bot && s.pick === "SUS" && s.correct ? "evidence-hit" : "",
+      G.auditSubs.some((x) => x.bot && x.pick === "SUS" && x.correct && x.linkIdx === i) ? "evidence-linked" : "",
+    ].filter(Boolean).join(" ");
+    const compactClock = (t) => t.replace(/^(.+?)\s([ap]m)$/, "$1$2");
+    const sent = compactClock(LOGIC.clock(s.filedMin));
+    const got = compactClock(say("receipt", s.tel, s.filedMin).split(" · ")[0]);
+    const originFull = say("origin", s.tel, s.filedMin);
+    const originShort = originFull.replace("indoor line", "indoor").replace("street mailbox", "street");
+    const note = s.note.length > 30 ? `${s.note.slice(0, 29)}…` : s.note;
+    return `<button type="button" class="${cls}" data-i="${i}" aria-label="Inspect ${s.filer}'s filing">
+      <span class="lr-filer">${s.filer}</span>
+      <span class="${cellClass.latency}${cellCls(i, "latency")}">${say("latency", s.tel, s.filedMin)}</span>
+      <span class="${cellClass.origin}${cellCls(i, "origin")}" title="${originFull}">${originShort}</span>
+      <span class="${cellClass.hops}${cellCls(i, "hops")}">${say("hops", s.tel, s.filedMin)}</span>
+      <span class="${cellClass.receipt}${cellCls(i, "receipt")}">${sent}→${got}</span>
+      <span class="lr-note" title="${s.note.replace(/"/g, "&quot;")}">${note}</span>
+      <span class="lr-state">${state}</span>
+    </button>`;
+  }).join("");
+  rowsEl.querySelectorAll(".ledger-row").forEach((row) => {
+    row.addEventListener("click", (e) => {
+      e.stopPropagation();
+      ledgerRowClick(+row.dataset.i);
+    });
+  });
+}
+function firstUnresolvedCase(from = -1) {
+  const n = (G.auditSubs || []).length;
+  for (let step = 1; step <= n; step++) {
+    const i = (from + step + n) % n;
+    const s = G.auditSubs[i];
+    if (s && !s.pick && !s.autoCleared) return i;
+  }
+  return -1;
+}
+function selectCase(i) {
+  if (!ledgerActive() || i < 0 || i >= G.auditSubs.length || i === G.auditIdx) return;
+  const cur = G.auditSubs[G.auditIdx];
+  // an open accusation must be answered before the paper can be shelved —
+  // except that ledger clicks in link mode are the answer, handled first
+  if ((cur && (cur.pendingFlag || cur.pendingLink)) || G.auditLocked || G.tourLock) return;
+  clearLater();
+  G.auditIdx = i;
+  sfx.slide();
+  renderCase();
+  persist();
+}
+function ledgerRowClick(i) {
+  const cur = G.auditSubs[G.auditIdx];
+  if (cur && cur.pendingLink) {
+    if (i === G.auditIdx) {
+      wire("· the accusation needs another filing — pick the row it contradicts");
+      return;
+    }
+    linkEvidence(i);
+    return;
+  }
+  selectCase(i);
+}
+
 /* the night's paperwork, made visible: face-down cards still in the pile,
  * and the filed stack of slips you've already stamped — pick-colored, the
  * catch gleaming gold. Pure desk metaphor; CASE n/m still says the count. */
@@ -2391,7 +2548,7 @@ function paintTray() {
   const tray = $("caseTray");
   if (!tray) return;
   const subs = G.auditSubs || [];
-  if (!subs.length) { tray.classList.add("hidden"); return; }
+  if (!subs.length || ledgerActive()) { tray.classList.add("hidden"); return; }
   tray.classList.remove("hidden");
   // cases already advanced past are filed; the current one is on the desk;
   // everything after it is still face-down in the pile
@@ -2443,7 +2600,7 @@ function renderCase() {
   if (sub.pick && !sub.pendingFlag) {
     if (isBot) {
       if (sub.pick === "SUS" && sub.correct) {
-        reason = `⚡ ${LOGIC.explainGround(sub.flagKey, sub.card, sub.filedMin, sub.tel, sub.note, G.machineFile)} · +100`;
+        reason = `⚡ ${explainEvidence(sub, evidenceForKey(sub, sub.flagKey))} · +${sub.earned || 100}`;
       } else if (sub.correct) {
         reason = `✔ human — the trip reads like a person's`;
       } else if (sub.pick === "SUS") {
@@ -2454,8 +2611,8 @@ function renderCase() {
           : "✗ no grounds — a hunch, not a catch";
       } else {
         reason = G.coldOpen
-          ? `✗ ${LOGIC.explainGround(sub.tel.tells[0], sub.card, sub.filedMin, sub.tel, sub.note, G.machineFile)} · night zero forgives it`
-          : `✗ ${LOGIC.explainGround(sub.tel.tells[0], sub.card, sub.filedMin, sub.tel, sub.note, G.machineFile)} · STRIKE`;
+          ? `✗ ${explainEvidence(sub, firstEvidence(sub))} · night zero forgives it`
+          : `✗ ${explainEvidence(sub, firstEvidence(sub))} · STRIKE`;
       }
     } else {
       reason = sub.correct
@@ -2516,6 +2673,8 @@ function renderCase() {
         ${TEL_KEYS.map((k, i) =>
           `<button class="flag-f" type="button" data-k="${k}" style="--i:${i}">${TEL_LABEL[k]}</button>`).join("")}
         <button class="flag-f none" type="button" data-k="" style="--i:${TEL_KEYS.length}">no grounds</button>
+      </div>` : sub.pendingLink ? `<div class="flag-row link-step">
+        <span class="flag-q">${TEL_LABEL[sub.flagKey]} is only impossible beside another filing — tap the corroborating row in the docket above.</span>
       </div>` : ""}
       ${sub.pick ? `<div class="case-stamp ${sub.pick.toLowerCase()}" style="transform:rotate(${sub.stampRot}deg)">${sub.pick}</div>` : ""}
       ${sub.pick && !sub.correct && !sub.pendingFlag ? `<p class="case-cont">tap or press any key to continue</p>` : ""}
@@ -2547,6 +2706,7 @@ function renderCase() {
     ["mouseleave", "blur"].forEach((ev) => b.addEventListener(ev, () => row.classList.remove("peek")));
   });
   $("susBtn").disabled = $("humanBtn").disabled = checked || G.tourLock;
+  paintLedger();
   if (scaleDirty && scaleCanMeasure()) settleScale();
   // the tour points at the next action: once a line is circled on step 3
   // the SUS paddle pulses; step 4's whole lesson is the HUMAN paddle
@@ -2582,7 +2742,7 @@ function armNudge() {
     if (s === sub && !s.pick && !s.armed && !G.tourLock) {
       s.nudged = true;
       const h = $("auditHint");
-      if (h) h.textContent = `Compare each line with "usually". Tap the one that's off.`;
+      if (h) h.textContent = `Find rows sent from the same line. More stops should take longer — tap the trip that breaks it.`;
     }
   }, NUDGE_MS);
 }
@@ -2756,15 +2916,16 @@ function nextCase() {
 
 function advanceCase() {
   G.auditLocked = false;
-  const next = G.auditIdx + 1;
+  const next = ledgerActive() ? firstUnresolvedCase(G.auditIdx) : G.auditIdx + 1;
   // amendment interrupt lands between the last base-rule case and the
   // first amended case
   if (G.amendAfter !== null && !G.amendShown && next === G.amendAfter) {
     if (!G.amending) showAmendment();
     return;
   }
+  if (next < 0) return auditSummary();
   G.auditIdx = next;
-  while (G.auditIdx < G.auditSubs.length && G.auditSubs[G.auditIdx].autoCleared) G.auditIdx++;
+  while (!ledgerActive() && G.auditIdx < G.auditSubs.length && G.auditSubs[G.auditIdx].autoCleared) G.auditIdx++;
   if (G.auditIdx >= G.auditSubs.length) return auditSummary();
   renderCase();
   // the tour's second filing arrives with its own coach step — the excuse
@@ -3535,6 +3696,10 @@ document.addEventListener("keydown", (e) => {
           if (e.key >= "1" && e.key <= "4") flagField(TEL_KEYS[+e.key - 1]);
           else flagField(null);
         }
+        else if (s2 && s2.pendingLink) {
+          // the second half of a relational accusation: 1–5 cite ledger rows
+          if (e.key >= "1" && e.key <= "5") linkEvidence(+e.key - 1);
+        }
         else if (G.amending && performance.now() >= (G.amendAckAt || 0)) finishAmend();
         else if (!G.amending) nextCase();
       }
@@ -3577,6 +3742,7 @@ $("caseCard").addEventListener("click", () => {
   if (!G.auditLocked) return;
   const sub = G.auditSubs[G.auditIdx];
   if (sub && sub.pendingFlag) flagField(null);
+  else if (sub && sub.pendingLink) return; // the answer lives in the ledger
   else if (G.amending) finishAmend();
   else nextCase();
 });
@@ -3784,7 +3950,7 @@ setTimeout(() => {
  * repaints the exact desk: phase, day, docket, and the night's stamped
  * cases. Pay and strikes post exactly once; the apply/paint splits above
  * guarantee a resumed desk never counts anything twice. */
-const SAVE_KEY = "night-shift-save-v3"; // v3: nightOutcome (P.S. + between-night panel state)
+const SAVE_KEY = "night-shift-save-v4"; // v4: nonlinear docket ledger + relational accusation state
 const PREF_KEY = "night-shift-prefs-v1";
 
 function persist() {
@@ -3873,7 +4039,7 @@ function measureScaleFit() {
   // with a probe line so an "offered" size never pushes it off-screen
   const hintEl = $("auditHint");
   const probed = !hintEl.textContent;
-  if (probed) hintEl.textContent = "SUS · TRAVEL TIME — the usual trip is 0.1 sec or more";
+  if (probed) hintEl.textContent = "SUS · TRAVEL TIME — the usual trip is 1h50m or more";
   const fits = (z) => {
     doc.setProperty("--ui-scale", z);
     const card = $("caseCard").querySelector(".case-card").getBoundingClientRect();

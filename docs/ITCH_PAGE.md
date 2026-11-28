@@ -59,7 +59,7 @@ but people explain themselves. Spot the machine.*
 ## Short description (itch "short description" field)
 
 You work the night desk. Five filings a night, each stamped with a
-postmark — and one filer is a machine wearing a colleague's face. A
+postmark — and one filer is a machine wearing a colleague's face. The docket ledger puts all five trips side by side. A
 person's oddity always has a reason written on the paper. Its doesn't.
 Stamp it `SUS`, point at the field that gives it away, and the catch is
 yours. Every night it shifts: a new face, a new kind of lie. Miss three
@@ -78,7 +78,7 @@ priority queue. **The machine's oddity has no excuse.**
 Clear people `HUMAN` as you read; when the postmark gives the machine
 away, stamp it `SUS` (`H`/`S`/`←`/`→`). `SUS` is an accusation, and an
 accusation needs grounds: the desk asks which postmark field gives it
-away. Point at the real tell and the catch is yours (+100, circled in red
+away. Point at the real tell — and, for a route contradiction, the filing it cannot stand beside — and the catch is yours (+125 for the linked deduction, circled in red
 grease pencil) — a correct catch clears the rest of the tray by
 elimination. Accuse a person — or wave the machine through — and it's a
 strike. **Three strikes and the desk closes your file.**
@@ -86,11 +86,10 @@ strike. **Three strikes and the desk closes your file.**
 **It shifts every night.** A new face — the colleague it's wearing never
 filed that night — and a new kind of lie:
 
-- **Night 1** — its postmark is plainly odd.
+- **Night 1** — learn the network law: on the same exact line, more stops take longer.
 - **Night 2** — people file odd too. Theirs is explained on the paper.
-- **Night 3** — its postmark looks ordinary, but it contradicts the story
-  on the card: a street box on an indoor filing, a receipt stamped before
-  the filing existed.
+- **Night 3** — its postmark looks ordinary alone, but it contradicts the other
+  rows and sometimes the story on the card.
 - **Night 4** — it has run out of new numbers. Open **its file** (`F`):
   one of tonight's postmarks repeats something it filed before.
 - **Night 5** — everything it has ever tried, once more.

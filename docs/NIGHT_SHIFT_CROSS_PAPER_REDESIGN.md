@@ -1,0 +1,353 @@
+# NIGHT SHIFT — Cross-Paper Deduction Redesign
+
+Status: **in progress**  
+Started: 2026-11-28  
+Goal: replace isolated anomaly-scanning with a ledger-driven deduction game worthy of the Game Off deadline.
+
+This is the living tracker for the redesign. Keep it current as phases land.
+
+---
+
+## Design north star
+
+> The machine no longer files impossible postmarks. It files plausible postmarks that do not survive comparison.
+
+The night desk becomes a deduction surface:
+
+1. all five filings are visible in an aligned ledger from the start;
+2. players can inspect papers in any order;
+3. the machine is usually plausible in isolation;
+4. the catch requires reconciling evidence across papers, the story, clerk notes, and the machine's file;
+5. relational accusations require the player to cite the corroborating filing.
+
+The tactile paper, stamps, sound, painted art, cast, finale, and elimination pacing remain. The ledger is the comparison surface; the card is the reading surface. We are not putting five full papers side by side.
+
+---
+
+## Core network laws
+
+Human postmarks obey these laws unless the clerk's note explains an oddity:
+
+1. Nothing arrives before it is sent.
+2. A filing does not come from inside this office unless the note says it was handed in at the front desk.
+3. Very fast trips need the express note.
+4. Direct trips need the direct-line note.
+5. The origin kind must match the story — indoor line indoors, street mailbox outdoors.
+6. On the same exact line, more stops take longer.
+   - same origin, e.g. two papers from `street box 4`;
+   - more stops but less travel time is impossible;
+   - same travel time with different stop counts is also impossible.
+7. The machine never repeats an exact travel time already in its file.
+
+Law 6 is the new cross-paper hinge. It is simple enough to teach and impossible to evaluate from one isolated card.
+
+---
+
+## Evidence model
+
+Evidence becomes structured objects, not merely a field key.
+
+Types:
+
+- `absolute` — impossible on its own: before-send receipt, office origin, unexplained express/direct trip
+- `story-contradiction` — postmark origin contradicts the story setting
+- `route-copy` — same line and travel time, different stop counts
+- `route-inversion` — same line, more stops but less travel time
+- `machine-repeat` — exact travel time already in the machine's file
+- `excuse-mismatch` — false excuse written for the wrong field
+
+Relational evidence cites:
+
+- the accused row;
+- the charged field(s), usually `TRAVEL TIME` and/or `STOPS`;
+- the corroborating row(s);
+- a one-sentence explanation.
+
+Example verdict:
+
+> TRAVEL TIME 1h50m — same street box as JUN: five stops, yet faster than JUN's two-stop 2h10m trip.
+
+---
+
+## Accusation flow
+
+Local evidence keeps the current flow:
+
+1. circle the field;
+2. stamp SUS;
+3. correct field catches.
+
+Relational evidence uses the new flow:
+
+1. circle the suspicious field;
+2. stamp SUS;
+3. the desk asks: **Which filing does it contradict?**
+4. the player clicks the corroborating row in the ledger;
+5. correct accused paper + correct field + correct linked filing catches.
+
+Wrong linked row is a hunch and follows the existing strike rules.
+
+Scoring:
+
+- correct HUMAN: `+50`, or `+100` contested
+- ordinary catch: `+100`
+- relational linked catch: `+125`
+
+---
+
+## Travel-time fiction fix
+
+The raw latency numbers already behave like minutes. Display them that way:
+
+- internal `217ms` → player-facing `3h37m`
+- internal `18ms` → player-facing `18 min`
+- baseline becomes `usually 1h50m or more`
+
+This preserves seeded numeric structure while making the fiction coherent: ordinary city post takes hours; a 3–28 minute trip is strange; “sent by express” is a plausible excuse.
+
+---
+
+## Nightly curriculum
+
+### Night zero — learn the testimony
+
+Keep the current guided opening:
+
+1. obvious impossible machine postmark;
+2. excused human oddity.
+
+Teaches postmark anatomy, baselines, excuses, and grounds.
+
+### Night one — learn the ledger
+
+Machine uses a clear `route-copy` or `route-inversion`.
+
+Coach point:
+
+> Two papers used the same street box. More stops should take longer. Compare those rows.
+
+The first relational catch is guided.
+
+### Night two — notes are noise, not proof
+
+One or two humans carry excused oddities. The machine still carries relational evidence.
+
+Teaches:
+
+- odd but explained = human
+- locally normal but relationally impossible = machine
+
+### Night three — evidence reconciliation
+
+Story contradiction or causality evidence may converge with route evidence. Either can catch, but linked relational evidence pays the comparison bonus.
+
+### Night four — the machine's file matters
+
+Machine repeats an exact travel time from a previous night. Tonight's ledger and the machine file must be used together.
+
+### Night five — close forgery
+
+Two excused humans, possible mismatched excuse, relational contradiction, and optionally a machine-file repeat.
+
+---
+
+## Implementation phases
+
+### Phase 1 — rules and generator first
+
+Status: **complete**
+
+Files:
+
+- `game-off/logic.js`
+- `game-off/test-deduction.mjs`
+- `game-off/test-logic.mjs`
+
+Deliver:
+
+- minute/hour latency display
+- structured evidence objects
+- route-law generator
+- validators
+- solver-tier proofs
+
+Gate:
+
+- exactly one chargeable machine per night across 2,000 seeds × 5 nights
+- no unexcused human evidence
+- relational evidence always has a corroborating row
+- comparative reader catches 5/5
+- single-card scanner fails relational nights
+
+### Phase 2 — ledger and navigation
+
+Status: **complete in first implementation; visual/mobile verification still open**
+
+Files:
+
+- `game-off/index.html`
+- `game-off/style.css`
+- `game-off/game.js`
+- `game-off/test-night.mjs`
+- `game-off/test-week.mjs`
+
+Deliver:
+
+- aligned ledger
+- row selection
+- nonlinear tray navigation
+- mobile layout
+
+Gate:
+
+- player can inspect any paper in any order
+- ledger does not duplicate card evidence unnecessarily
+- 390px and desktop layouts remain readable
+
+### Phase 3 — evidence linking
+
+Status: **complete in first implementation; regression suite still being extended**
+
+Files:
+
+- `game-off/game.js`
+- `game-off/style.css`
+- `game-off/test-night.mjs`
+- `game-off/test-week.mjs`
+
+Deliver:
+
+- two-step relational accusation
+- ledger link selection
+- correct/wrong link outcomes
+- evidence payoff ringing both rows/cells
+- relational catch bonus
+
+Gate:
+
+- correct comparison is required for relational catches
+- wrong linked row strikes
+- correct link catches and explains the deduction
+
+### Phase 4 — teaching, curriculum, save
+
+Status: **complete**
+
+Files:
+
+- `game-off/game.js`
+- `game-off/index.html`
+- `game-off/test-cold-open.mjs`
+- `game-off/test-overtime.mjs`
+
+Deliver:
+
+- night-one relational coach
+- updated handbook/instructions
+- save schema v4
+- overtime compatibility
+
+Gate:
+
+- cold-open and resume tests pass
+- mid-accusation resume restores the evidence step
+
+### Phase 5 — package and publish
+
+Status: **complete — redesigned build uploaded publicly to itch**
+
+Files:
+
+- `game-off/README.md`
+- `docs/PLAYTEST.md`
+- `docs/ITCH_PAGE.md`
+- packaging outputs
+
+Deliver:
+
+- full test gate
+- fresh zip
+- itch replacement upload
+- public smoke test
+- updated playtest questions
+
+Gate:
+
+- full packaging script green
+- anonymous public page boots the new build
+- hosted `game.js` contains the relational deduction implementation
+
+---
+
+## Solver/bot targets
+
+### Perfect comparative reader
+
+Uses route laws, notes, machine file, and story consistency.
+
+Target: catches 5/5 across 2,000 seeds with zero strikes.
+
+### Single-card scanner
+
+Checks only isolated absolute values and excuses.
+
+Target: fails relational nights reliably enough to prove the redesign is not a lookup table.
+
+### Random and always-HUMAN bots
+
+Target: lose consistently.
+
+---
+
+## DOM verification targets
+
+- ledger renders five aligned rows
+- clicking rows freely changes the viewed paper
+- ledger status updates after HUMAN/SUS
+- relational accusation asks for a linked filing
+- wrong link fails and strikes
+- correct link catches
+- catch rings both rows/cells
+- elimination still resolves the rest of the tray
+- save/resume restores mid-accusation state
+- night-one coach teaches the comparison
+- mobile-width render has no horizontal overflow
+
+---
+
+## Risks and mitigations
+
+| Risk | Mitigation |
+|---|---|
+| Nonlinear navigation breaks save/resume | schema v4 plus explicit mid-accusation and mid-tray resume tests |
+| Ledger crowds mobile | compact evidence rows; never five full cards; restructure rather than shrinking type |
+| Strict same-line law feels artificial | teach it as a network law in coach and handbook; apply it consistently |
+| Evidence linking feels like friction | only required for relational evidence; progressive prompt at the moment needed |
+| Players still scan | scanner bot must fail relational nights in deterministic tests |
+| Regression in overtime/forge | existing overtime/finale gates stay in the packaging script |
+| Deadline slip | logic gate first; fallback is ledger + relational validation, never a return to isolated scanning |
+
+---
+
+## Explicit non-goals
+
+- Do not merge the whole Zendo/overtime rule game into the main week.
+- Do not show five full papers at once.
+- Do not add analytics/telemetry before the jam.
+- Do not weaken the no-fingerprints doctrine: prose, portraits, and card art are context/payoff, not machine tells.
+
+---
+
+## Progress log
+
+- 2026-11-28 — tracker created; implementation starting with Phase 1.
+- 2026-11-28 — Phase 1 landed: minute/hour time fiction, relational route generator, structured evidence, route-suspect validators, comparative-reader and scanner proofs. `test-deduction`: ALL PASS over 2000 seeds × 5 nights; scanner has 0 perfect weeks and misses 6824/10000 machines.
+- 2026-11-28 — Phase 2 first implementation landed: five-row docket ledger, compact comparison rows, nonlinear row navigation, elimination across the whole tray, save schema bumped to v4. `test-night`: 44/44 PASS including nonlinear navigation.
+- 2026-11-28 — Phase 3 first implementation landed: two-step relational accusation, corroborating-row selection, wrong-link strikes, +125 linked catch bonus, ledger evidence payoff states. `test-week`: 138/138 PASS; `test-overtime`: 23/23 PASS.
+- 2026-11-28 — Phase 3 payoff completed: correct linked catches now ring both ledger rows and the exact latency/stops cells; regression coverage added. Mid-accusation save/resume coverage added with schema v4.
+- 2026-11-28 — generator hardened beyond the first implementation: consistent decoy same-line human pairs added where the card pool allows, preventing “just find the glowing triple” line-counting while preserving exactly one route suspect. `test-deduction` returned to ALL PASS over 2000 seeds × 5 nights.
+- 2026-11-28 — layout verified at 1280×800 after fixing scale measurement order and ledger row density; mobile 390px has no horizontal overflow and sticky stamp controls. README/itch copy updated for relational deduction and minute/hour travel fiction.
+- 2026-11-28 — full packaging gate green: logic ALL PASS, deduction ALL PASS, cold-open 93 checks, night 47 checks, week 138 checks, finale 112 checks, overtime 23 checks. Fresh zip built at `dist/night-shift-itch.zip` (8.2 MB / 8,547,800 bytes, under the 12 MB budget).
+- 2026-11-28 — visual smoke: desktop 1280×800 fits without horizontal overflow; mobile 390×780 has no horizontal overflow and fixed touch stamp controls. Desktop ledger/card/stamp controls fit in one viewport.
+- 2026-11-28 — uploaded replacement zip to itch project 5466530, enabled browser embed, mobile-friendly flag, fullscreen button, 1024×768 embed. Public page copy and download instructions updated for the docket-ledger redesign.
+- 2026-11-28 — public smoke passed: `https://papajams.itch.io/night-shift` is published, Run game appears, hosted iframe boots to the NIGHT SHIFT title/Clock in screen, and hosted `game.js` contains `docketLedger` + `route-copy` implementation.

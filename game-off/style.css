@@ -926,8 +926,8 @@ body[data-shift="night"] #docket td.c-stamp.sus { box-shadow: inset 0 0 0 999px 
 /* on a phone the postmark matters more than the picture — keep the
    facts and the stub above the fold */
 @media (max-width: 480px) {
-  .case-photo .case-vignette { height: 84px; border-width: 4px; }
-  .case-photo .case-id { width: 42px; height: 52px; top: -10px; }
+  .case-photo .case-vignette { height: 64px; border-width: 3px; }
+  .case-photo .case-id { width: 36px; height: 46px; top: -8px; }
 }
 /* the two-up postmark needs room — narrow desks read it as one column */
 @media (max-width: 620px) {
@@ -2870,9 +2870,9 @@ body.strikepulse #frame::after {
 #nightMemo {
   display: block; opacity: 1;
   font-family: ui-monospace, "SF Mono", Menlo, monospace;
-  font-size: 12.5px; letter-spacing: .03em; line-height: 1.5;
+  font-size: 11.5px; letter-spacing: .03em; line-height: 1.35;
   color: var(--accent); text-align: center;
-  margin: 2px 0 0; padding: 9px 14px;
+  margin: 2px 0 0; padding: 6px 12px;
   background: var(--card); border: 1px solid var(--line); border-radius: 6px;
   white-space: normal; overflow-wrap: anywhere;
 }
@@ -3762,3 +3762,95 @@ body[data-phase="audit"] #auditPhase.compact #auditHint { margin-top: 2px; }
   #auditPhase, #instr, .coach { zoom: 1; }
 }
 @media (prefers-reduced-motion: reduce) { .btn-pulse { animation: none; } }
+
+/* ---------- the docket ledger: the comparison surface ----------
+ * Five aligned postmark rows. It never solves the route web — it only puts
+ * the numbers close enough together that the player can. */
+#docketLedger {
+  width: min(100%, 720px); margin: 6px auto 12px;
+  border: 1px solid rgba(180, 150, 94, .34); border-radius: 5px;
+  background:
+    linear-gradient(180deg, rgba(46, 35, 22, .86), rgba(28, 22, 15, .9)),
+    repeating-linear-gradient(0deg, transparent 0 22px, rgba(255,255,255,.025) 22px 23px);
+  box-shadow: 0 9px 20px rgba(0,0,0,.32), inset 0 1px rgba(255,255,255,.04);
+  overflow: hidden;
+}
+.dl-head {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+  padding: 7px 10px 6px; border-bottom: 1px solid rgba(180,150,94,.3);
+  font-family: ui-monospace, monospace; font-size: 11px; letter-spacing: .12em;
+  color: var(--paper);
+}
+.dl-head b { color: var(--amber, #e8b34b); }
+#ledgerPrompt { color: var(--dim); font-size: 10px; letter-spacing: .05em; text-align: right; }
+#docketLedger.link-mode { border-color: rgba(217,106,90,.75); box-shadow: 0 0 0 1px rgba(217,106,90,.25), 0 9px 20px rgba(0,0,0,.32); }
+#docketLedger.link-mode #ledgerPrompt { color: var(--red); font-weight: 700; }
+.dl-cols, .ledger-row {
+  display: grid;
+  grid-template-columns: 58px 58px 96px 34px 112px minmax(76px, 1fr) 44px;
+  gap: 6px; align-items: center;
+}
+.dl-cols {
+  padding: 4px 10px; color: var(--faint);
+  font-family: ui-monospace, monospace; font-size: 9px; letter-spacing: .1em; text-transform: uppercase;
+}
+.ledger-row {
+  width: 100%; min-height: 28px; padding: 3px 10px; border: 0; border-top: 1px solid rgba(180,150,94,.17); line-height: 1.15; box-shadow: none;
+  background: transparent; color: var(--paper); text-align: left; cursor: pointer;
+  font-family: ui-monospace, monospace; font-size: 10px; letter-spacing: .02em;
+  transition: background .12s ease, color .12s ease;
+}
+.ledger-row:hover, .ledger-row:focus-visible { background: rgba(232,179,75,.1); outline: none; }
+.ledger-row.current { background: rgba(232,179,75,.16); box-shadow: inset 3px 0 var(--amber, #e8b34b); }
+.ledger-row.unread .lr-state { color: var(--faint); }
+.ledger-row.stamped-human .lr-state { color: var(--green); font-weight: 700; }
+.ledger-row.stamped-sus .lr-state { color: var(--red); font-weight: 700; }
+.ledger-row.cleared { opacity: .62; }
+.ledger-row.bad { color: rgba(217,106,90,.82); }
+#docketLedger.link-mode .ledger-row:not(.current) { cursor: crosshair; }
+#docketLedger.link-mode .ledger-row:not(.current):hover { background: rgba(217,106,90,.16); }
+.lr-filer { font-weight: 700; overflow: hidden; text-overflow: ellipsis; }
+.lr-origin, .lr-note { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lr-note { color: var(--dim); font-size: 9.5px; }
+.lr-hops, .lr-state { text-align: center; }
+.ledger-row.evidence-hit .lr-time, .ledger-row.evidence-hit .lr-hops,
+.ledger-row.evidence-linked .lr-time, .ledger-row.evidence-linked .lr-hops {
+  color: var(--red); font-weight: 800; text-shadow: 0 0 8px rgba(217,106,90,.35);
+}
+.ledger-row.evidence-hit { box-shadow: inset 3px 0 var(--red); }
+.ledger-row.correct .lr-state { filter: brightness(1.12); }
+.cell-ring { border-radius: 3px; padding: 0 2px; margin: 0 -2px; }
+.cell-ring.ok {
+  box-shadow: inset 0 0 0 1px rgba(217,106,90,.92), 0 0 8px rgba(217,106,90,.32);
+  background: rgba(217,106,90,.12);
+}
+.ledger-row.evidence-linked { box-shadow: inset 3px 0 var(--amber, #e8b34b); }
+@media (max-width: 640px) {
+  #docketLedger { margin-bottom: 9px; }
+  .dl-head { align-items: flex-start; flex-direction: column; gap: 2px; }
+  #ledgerPrompt { text-align: left; }
+  .dl-cols { display: none; }
+  .ledger-row {
+    grid-template-columns: 48px minmax(76px, 1fr) 54px 28px;
+    grid-template-areas:
+      "filer origin time hops"
+      "note note note state";
+    row-gap: 1px; padding: 3px 8px; min-height: 34px;
+  }
+  .lr-filer { grid-area: filer; }
+  .lr-time { grid-area: time; text-align: right; }
+  .lr-hops { grid-area: hops; text-align: right; }
+  .lr-origin { grid-area: origin; }
+  .lr-route { display: none; }
+  .lr-note { grid-area: note; white-space: nowrap; }
+  .lr-state { grid-area: state; text-align: right; }
+}
+@media (max-width: 640px) {
+  #caseBtns {
+    position: fixed; left: 50%; bottom: 8px; z-index: 42;
+    transform: translateX(-50%); width: min(358px, calc(100vw - 32px));
+    background: rgba(9,10,14,.72); border-radius: 8px; padding: 5px;
+    backdrop-filter: blur(3px);
+  }
+  #auditPhase { padding-bottom: 92px; }
+}

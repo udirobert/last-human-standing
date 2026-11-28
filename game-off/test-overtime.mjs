@@ -95,6 +95,11 @@ for (let n = 0; n < 2; n++) {
       window.stamp("SUS");
       await sleep(150);
       window.flagField(subs[i].tel.tells[0]);
+      await sleep(120);
+      if (subs[i].pendingLink) {
+        const ev = subs[i].tel.evidence.find((e) => e.type === "route-copy" || e.type === "route-inversion");
+        window.linkEvidence(ev.others[0]);
+      }
       await sleep(2600);
     } else {
       window.stamp("HUMAN");

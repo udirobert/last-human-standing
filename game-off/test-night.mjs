@@ -32,6 +32,14 @@ const dom = await JSDOM.fromFile(new URL("index.html", import.meta.url).pathname
       addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} });
     window.HTMLMediaElement.prototype.play = function() { return Promise.resolve(); };
     window.HTMLMediaElement.prototype.pause = function() {};
+    const store = new Map();
+    Object.defineProperty(window, "localStorage", { value: {
+      getItem: (k) => store.has(k) ? store.get(k) : null,
+      setItem: (k, v) => { store.set(k, String(v)); },
+      removeItem: (k) => { store.delete(k); },
+      clear: () => store.clear(), key: (i) => [...store.keys()][i] || null,
+      get length() { return store.size; },
+    } });
     window.AudioContext = FakeAC; window.webkitAudioContext = FakeAC;
     window.OfflineAudioContext = class extends FakeAC {
       constructor(ch, len, sr) { super(); this.length = len; }
@@ -67,6 +75,13 @@ ok("exactly one machine case", subs.filter((s) => s.bot).length === 1);
 
 const botIdx = subs.findIndex((s) => s.bot);
 ok("machine postmark carries 1–4 seeded tells", subs[botIdx].tel.tells.length >= 1 && subs[botIdx].tel.tells.length <= 4);
+ok("docket ledger renders all five rows", !$("#docketLedger").classList.contains("hidden") && d.querySelectorAll("#ledgerRows .ledger-row").length === 5);
+const navTarget = subs.findIndex((s, i) => i !== 0 && !s.bot);
+d.querySelector(`#ledgerRows .ledger-row[data-i="${navTarget}"]`).click();
+await sleep(150);
+ok("ledger rows navigate nonlinearly", G().auditIdx === navTarget);
+window.eval(`G.auditIdx = 0; G.auditLocked = false;`);
+window.renderCase();
 
 const score0 = G().score, strikes0 = G().strikes;
 const humanIdx = subs.findIndex((s) => !s.bot);
@@ -116,21 +131,25 @@ await sleep(500);
 
 /* 4 — the machine: SUS + a REAL tell = the catch (+100) */
 window.eval(`clearLater(); G.auditIdx = ${botIdx}; G.auditLocked = false;`);
-window.eval(`const b = G.auditSubs[${botIdx}]; b.pick = null; b.correct = null; b.earned = 0; b.pendingFlag = false; b.flagKey = null; b.flagTried = false;`);
+window.eval(`const b = G.auditSubs[${botIdx}]; b.pick = null; b.correct = null; b.earned = 0; b.pendingFlag = false; b.pendingLink = false; b.linkIdx = null; b.relationalCatch = false; b.flagKey = null; b.flagTried = false;`);
 window.renderCase();
 await sleep(200);
 window.stamp("SUS");
 await sleep(300);
 ok("SUS on the machine asks for the field", G().auditSubs[botIdx].pendingFlag === true);
 const tellKey = G().auditSubs[botIdx].tel.tells[0];
-const laterUnjudged = G().auditSubs.slice(botIdx + 1).filter((s) => !s.pick).length;
+const routeEv = G().auditSubs[botIdx].tel.evidence.find((e) => e.type === "route-copy" || e.type === "route-inversion");
+const unjudgedBeforeCatch = G().auditSubs.filter((s, i) => i !== botIdx && !s.pick).length;
 window.flagField(tellKey);
+await sleep(300);
+ok("relational accusation asks for corroboration", G().auditSubs[botIdx].pendingLink === true && $("#docketLedger").classList.contains("link-mode"));
+d.querySelector(`#ledgerRows .ledger-row[data-i="${routeEv.others[0]}"]`).click();
 await sleep(3400); // the catch dwell, slide-out, then auto-advance
 const catchSub = G().auditSubs[botIdx];
 const autoSubs = G().auditSubs.filter((s) => s.autoCleared);
-ok("catch upheld (+100 bounty)", catchSub.correct === true && catchSub.earned === 100);
+ok("correct link upholds the catch (+125 bounty)", catchSub.correct === true && catchSub.earned === 125);
 ok("correct catch clears the remaining tray by elimination",
-  laterUnjudged > 0 && autoSubs.length === laterUnjudged &&
+  unjudgedBeforeCatch > 0 && autoSubs.length === unjudgedBeforeCatch &&
   autoSubs.every((s) => s.pick === "HUMAN" && s.correct === true));
 ok("elimination closes the tray without re-reading cleared papers",
   !$("#auditSummary").classList.contains("hidden"));
@@ -139,7 +158,7 @@ ok("no strike for the catch", G().strikes === strikes0 + 2);
 
 /* 5 — a hunch aimed at the machine (wrong field) is no strike */
 window.eval(`clearLater(); G.auditIdx = ${botIdx}; G.auditLocked = false;`);
-window.eval(`const b = G.auditSubs[${botIdx}]; b.pick = null; b.correct = null; b.earned = 0; b.pendingFlag = false; b.flagKey = null; b.flagTried = false;`);
+window.eval(`const b = G.auditSubs[${botIdx}]; b.pick = null; b.correct = null; b.earned = 0; b.pendingFlag = false; b.pendingLink = false; b.linkIdx = null; b.relationalCatch = false; b.flagKey = null; b.flagTried = false;`);
 window.renderCase();
 await sleep(200);
 const strikesBeforeHunch = G().strikes;
@@ -151,11 +170,41 @@ window.flagField(wrongField);
 await sleep(400);
 ok("hunch on the machine is a wrong stamp", G().auditSubs[botIdx].correct === false);
 ok("hunch does not strike the clerk", G().strikes === strikesBeforeHunch);
-console.log("   dbg5", window.eval(`JSON.stringify({idx:G.auditIdx, bot:${botIdx}, pick:G.auditSubs[${botIdx}].pick, pf:G.auditSubs[${botIdx}].pendingFlag, corr:G.auditSubs[${botIdx}].correct, armed:G.auditSubs[${botIdx}].armed, locked:G.auditLocked, strikes:G.strikes})`));
+
+/* 5b — a relational accusation can fail at the corroborator: right paper,
+ * right field, wrong link is still a strike. Keys cannot skip the link step. */
+resetSub(botIdx);
+window.renderCase();
+await sleep(200);
+window.stamp("SUS");
+await sleep(200);
+window.flagField(G().auditSubs[botIdx].tel.tells[0]);
+await sleep(180);
+ok("link step waits for corroboration", G().auditSubs[botIdx].pendingLink === true);
+// mid-accusation resume: schema v4 restores the second step, not a resolved stamp
+let rawSave = null; try { rawSave = window.localStorage.getItem("night-shift-save-v4"); } catch { /* jsdom file:// may deny storage */ }
+if (rawSave) {
+  window.resumeGame(JSON.parse(rawSave));
+  await sleep(250);
+  ok("mid-accusation resume restores the link step",
+    G().auditSubs[botIdx].pendingLink === true && $("#docketLedger").classList.contains("link-mode"));
+}
+d.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+await sleep(120);
+ok("enter cannot skip the link step", G().auditSubs[botIdx].pendingLink === true && G().auditIdx === botIdx);
+const relForWrong = G().auditSubs[botIdx].tel.evidence.find((e) => e.type === "route-copy" || e.type === "route-inversion");
+const wrongLink = G().auditSubs.findIndex((s, i) => i !== botIdx && !relForWrong.others.includes(i));
+const strikesBeforeBadLink = G().strikes;
+window.linkEvidence(wrongLink);
+await sleep(300);
+ok("wrong corroborator fails the accusation", G().auditSubs[botIdx].correct === false);
+ok("wrong corroborator is a strike", G().strikes === strikesBeforeBadLink + 1);
 
 /* 6 — point at it: circle the real tell, then SUS resolves it in one go */
-const resetSub = (i) => window.eval(
-  `clearLater(); const s = G.auditSubs[${i}]; s.pick=null; s.correct=null; s.earned=0; s.pendingFlag=false; s.flagKey=null; s.flagTried=false; s.armed=null; G.auditIdx=${i}; G.auditLocked=false;`);
+function resetSub(i) {
+  return window.eval(
+    `clearLater(); const s = G.auditSubs[${i}]; s.pick=null; s.correct=null; s.earned=0; s.pendingFlag=false; s.pendingLink=false; s.linkIdx=null; s.relationalCatch=false; s.flagKey=null; s.flagTried=false; s.armed=null; G.auditIdx=${i}; G.auditLocked=false;`);
+}
 const vc0 = G().valeCaught;
 resetSub(botIdx);
 window.renderCase();
@@ -167,14 +216,27 @@ ok("SUS button names the circled field",
   $("#susBtn").textContent.includes("SUS") && $("#susBtn").textContent.includes("·"));
 const scoreArm = G().score, strikesArm = G().strikes;
 window.stamp("SUS");
-await sleep(400);
-ok("arm + SUS is the catch — no menu", G().auditSubs[botIdx].correct === true && G().auditSubs[botIdx].pendingFlag === false);
-ok("arm + SUS pays the bounty", G().score === scoreArm + 100 && G().valeCaught === vc0 + 1);
+await sleep(300);
+ok("arm + SUS asks for the corroborating row", G().auditSubs[botIdx].pendingLink === true && G().auditSubs[botIdx].pendingFlag === false);
+const armEv = G().auditSubs[botIdx].tel.evidence.find((e) => e.type === "route-copy" || e.type === "route-inversion");
+d.querySelector(`#ledgerRows .ledger-row[data-i="${armEv.others[0]}"]`).click();
+await sleep(650);
+ok("correct link is the catch — no field menu", G().auditSubs[botIdx].correct === true && G().auditSubs[botIdx].pendingFlag === false);
+{
+  const rows = [...$("#ledgerRows").children];
+  const other = rows[armEv.others[0]];
+  ok("relational catch rings both ledger rows",
+    rows[botIdx].classList.contains("correct") && other && other.classList.contains("correct"));
+  ok("relational catch rings the linked evidence cells",
+    !!(rows[botIdx].querySelector(".cell-ring.ok") && other && other.querySelector(".cell-ring.ok")));
+}
+ok("arm + linked SUS pays the bounty", G().score === scoreArm + 125 && G().valeCaught === vc0 + 1);
 ok("arm + SUS on a real tell costs no strike", G().strikes === strikesArm);
 clickCard();
 await sleep(2500);
 
 /* 7 — arm + SUS on a human field is a strike */
+window.eval("G.strikes = 1"); // isolate the mechanic from the wrong-link strike above
 resetSub(humanIdx);
 window.renderCase();
 await sleep(200);
@@ -220,14 +282,14 @@ for (let i = 0; i < 4; i++) {
 const leakBot = G().auditSubs.findIndex((s) => s.bot);
 const leakHuman = G().auditSubs.findIndex((s) => !s.bot);
 window.eval(`G.auditIdx = ${leakBot}; G.auditLocked = false;`);
-window.eval(`const b = G.auditSubs[${leakBot}]; b.pick=null; b.correct=null; b.pendingFlag=false; b.flagKey=null; b.flagTried=false;`);
+window.eval(`const b = G.auditSubs[${leakBot}]; b.pick=null; b.correct=null; b.pendingFlag=false; b.pendingLink=false; b.linkIdx=null; b.flagKey=null; b.flagTried=false;`);
 window.renderCase();
 // contested lands on a seeded seat — a human's or the machine's alike —
 // so it's texture, not a signature; the compare looks past it
 const normCls = (c) => c.split(/\s+/).filter((x) => x && !["fresh", "clean-drop", "contested"].includes(x)).sort().join(" ");
 const botCardCls = normCls($(".case-card").className), botFrameCls = d.getElementById("frame").className;
 window.eval(`G.auditIdx = ${leakHuman}; G.auditLocked = false;`);
-window.eval(`const h = G.auditSubs[${leakHuman}]; h.pick=null; h.correct=null; h.pendingFlag=false; h.flagKey=null; h.flagTried=false;`);
+window.eval(`const h = G.auditSubs[${leakHuman}]; h.pick=null; h.correct=null; h.pendingFlag=false; h.pendingLink=false; h.linkIdx=null; h.flagKey=null; h.flagTried=false;`);
 window.renderCase();
 ok("unstamped machine card carries no bot-only class",
   normCls($(".case-card").className) === botCardCls);

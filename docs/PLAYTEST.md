@@ -81,21 +81,29 @@ paid off — and whether night 1 holds once the training wheels come off.
 9. "Did the machine's own papers ever feel like they were *written* by
    something trying to be a person?" (PS_MACHINE too-tidy lines.)
 
-## Post-patch public-build questions (ask every new playtester)
+## Docket-ledger public-build questions (ask every new playtester)
 
-1. "When SENT FROM mattered, did you know whether an indoor line or a
-   street mailbox was normal *for that story*?" The baseline is now
-   setting-aware; a strike caused by reading the baseline literally is a
-   copy failure, not player error.
-2. "When you caught the machine, did you understand why the rest of the
-   tray cleared?" They should say some version of *there is only one
-   machine, so the others are eliminated*.
-3. "Did clearing the tray early make the night feel sharper, or too
-   short?" This is the pacing tradeoff the structural patch makes.
-4. "Were you comparing evidence across the five papers, or just scanning
-   each card for one odd line?" This is the remaining core-design risk.
-5. "Did you ever want the papers side by side?" A yes is evidence for the
-   post-deadline comparison/deduction redesign.
+1. "In your own words, what does the same-line route law mean?" They
+   should say some version of *on the exact same line, more stops must
+   take longer*. If they cannot, the night-one memo is not teaching.
+2. "When you caught the machine, which other filing did you use as proof,
+   and why that one?" This is the core relational-deduction test. They
+   should name a corroborating row, not just a suspicious field.
+3. "Did citing the corroborating row feel like deduction or extra
+   friction?" A little ceremony is fine; confusion about which row or why
+   the wrong row failed is not.
+4. "Were you comparing rows before accusing, or still scanning each card
+   for one odd line?" The redesign fails if the honest answer is still
+   isolated scanning.
+5. "Did the excused human oddities feel fair?" They should distinguish
+   *odd but explained* from *locally plausible but impossible beside the
+   other rows*.
+6. "Could you read and use the ledger on your screen?" Note device and
+   window size. Mobile scroll is acceptable; hidden stamp controls or
+   horizontal overflow are not.
+7. "Did clearing the tray after the catch feel sharp, or too short?"
+   Elimination is intentional once the only machine is proven; watch for
+   lost closure rather than lost difficulty.
 
 ## Red flags → fixes (decide within 24h, patch before freeze)
 

@@ -57,13 +57,13 @@ python3 -m http.server 8000
   night one; once the tour is done or skipped, future clock-ins go
   straight to night one — no story — and the handbook's **Replay the
   tour** brings the whole thing back. That's every verb the week uses.
-- **The nights**: five papers, one at a time, each a paper card with a
+- **The nights**: five papers on one docket ledger, each opening as a paper card with a
   taped clerk's note and a tear-off trip stub. The only question is
   *did a person send this?*
   - **Circle, then stamp.** Click a line on the strip (or press `1`–`4`)
     and the grease pencil rings it; the button reads `SUS · SENT FROM`. Stamp
     **SUS** and that field is your accusation. Circle the real tell and
-    the catch is yours (+100) — the ID photo unmasks: *IT WORE TESS*.
+    the catch is yours (+100, or +125 for a linked route deduction) — the ID photo unmasks: *IT WORE TESS*.
     A correct catch clears the rest of the tray by elimination. Stamp SUS
     with nothing circled and the desk asks which field.
   - **HUMAN** on a person: upheld, +50. One filing a night is tagged
@@ -76,19 +76,20 @@ python3 -m http.server 8000
   the same muted strip for every sender, nothing flagged. Night zero
   and night one print the baseline beside each line — *usually* — and
   the handbook keeps it permanently:
-  - `TRAVEL TIME` — how long it took to arrive. Usually **0.1 sec or
-    more**: a person waits on the wire.
-  - `SENT FROM` — usually **outside this office**, and the kind matches
+  - `TRAVEL TIME` — how long it took to arrive. Usually **1h50m or more**:
+    a person waits on the wire.
+  - `SENT FROM` — usually the kind that matches
     the story: an indoor line indoors, a street mailbox outdoors; inside
     this office is locked at night.
   - `STOPS` — how many stops it made on the way. Usually **2 or more**.
   - `ARRIVED` — when the desk logged it. Usually **after it was
     sent**.
-  The rule of the desk: **every human oddity has an excuse written on
-  the paper** — the clerk's marginal note. A strange line *with* its
+  The rules of the desk: **every human oddity has an excuse written on
+  the paper**, and **on the same exact line, more stops take longer** — the clerk's marginal note. A strange line *with* its
   excuse is a person being human; a strange line *without* one is the
   machine. Later nights ask more: a street mailbox on an indoor story,
-  an arrival logged before the paper was sent, a travel time the
+  an arrival logged before the paper was sent, a route that cannot stand
+  beside the other filings, a travel time the
   machine has already sent — check its file (`F`). Everything else is
   texture: the off-square drop, the quiet landing — every sender draws
   from the same pool, so none of it is a signature.

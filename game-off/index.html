@@ -171,7 +171,7 @@
       <section id="hbRead"><h4>READING A PAPER</h4>
         <p>A person's trip is usually:</p>
         <table class="hb-table">
-          <tr><td>TRAVEL TIME</td><td>0.1 sec or more</td></tr>
+          <tr><td>TRAVEL TIME</td><td>1h50m or more</td></tr>
           <tr><td>SENT FROM</td><td>outside this office; the kind matches the story</td></tr>
           <tr><td>STOPS</td><td>2 or more</td></tr>
           <tr><td>ARRIVED</td><td>after it was sent</td></tr>
@@ -186,20 +186,21 @@
         <p>File a card that fails the rule and it's a <b class="hb-red">STRIKE</b>. Three strikes and you're cut to jury duty.</p>
       </section>
       <section><h4>THE NIGHT — SPOT THE MACHINE</h4>
-        <p>Five papers a night. One was sent by a machine. Clear people <b>HUMAN</b> as you read; when the postmark gives the machine away, circle the line and stamp <b class="hb-red">SUS</b>. A correct catch clears the rest by elimination.</p>
-        <p><kbd>1–4</kbd> circle a line · <kbd>S</kbd>/<kbd>←</kbd> SUS · <kbd>H</kbd>/<kbd>→</kbd> HUMAN · <kbd>F</kbd> its file. Circle the line that reads wrong, then stamp SUS — a real tell is the catch (<b>+100</b>). The stakes are symmetric while the machine is still out: <b>a wrong stamp is a strike, either direction</b> — wave it through, accuse a person on thin grounds, and the mark is yours. Three strikes and you're cut.</p>
+        <p>Five papers a night, all aligned in the docket. One was sent by a machine. Tap rows to read papers in any order; clear people <b>HUMAN</b> as you eliminate them. When a trip cannot survive comparison, circle its line, stamp <b class="hb-red">SUS</b>, then cite the filing it contradicts. A correct catch clears the rest by elimination.</p>
+        <p><kbd>1–4</kbd> circle a line · <kbd>S</kbd>/<kbd>←</kbd> SUS · <kbd>H</kbd>/<kbd>→</kbd> HUMAN · <kbd>F</kbd> its file. Circle the line that reads wrong, then stamp SUS — a linked comparison is the catch (<b>+125</b>). The stakes are symmetric while the machine is still out: <b>a wrong stamp is a strike, either direction</b> — wave it through, accuse a person on thin grounds, and the mark is yours. Three strikes and you're cut.</p>
         <p>One paper is contested — right pays double. A flawless night earns <b>NIGHT CLEAR</b>.</p>
       </section>
       <section><h4>HOW IT GOT HERE — THE ONLY TESTIMONY</h4>
         <table class="hb-table">
           <tr><th>line</th><th>a person</th><th>strange</th><th>the excuse on the paper</th></tr>
-          <tr><td>TRAVEL TIME</td><td>0.1 sec or more</td><td>under 0.1 sec, or one already in its file</td><td>sent by express</td></tr>
+          <tr><td>TRAVEL TIME</td><td>1h50m or more</td><td>under 1h50m, or one already in its file</td><td>sent by express</td></tr>
           <tr><td>SENT FROM</td><td>matches the story — an indoor line indoors, a street mailbox out</td><td>inside this office, or the wrong kind for the story</td><td>came in and sent it from the front desk</td></tr>
           <tr><td>STOPS</td><td>2–5</td><td>none</td><td>sent on a direct line</td></tr>
           <tr><td>ARRIVED</td><td>after it was sent</td><td>before it was sent</td><td>desk clock runs slow</td></tr>
         </table>
         <p>indoor line = indoors · street mailbox = outdoors.</p>
         <p>Nothing arrives before it is sent.</p>
+        <p>On the same exact line, more stops take longer. Compare the rows before you accuse one.</p>
         <p>It never sends the same travel time twice — its file (<kbd>F</kbd>) keeps them.</p>
       </section>
       <section><h4>THE DESK</h4>
@@ -450,6 +451,11 @@
         <span class="tray-pile" id="trayPile"></span>
         <span class="tray-arrow">→</span>
         <span class="tray-filed" id="trayFiled"></span>
+      </div>
+      <div id="docketLedger" class="hidden" aria-label="Tonight's docket">
+        <div class="dl-head"><b>TONIGHT'S DOCKET</b><span id="ledgerPrompt">compare the rows — one trip does not survive the others</span></div>
+        <div class="dl-cols" aria-hidden="true"><span>filer</span><span>travel</span><span>sent from</span><span>stops</span><span>sent → arrived</span><span>clerk's note</span><span>stamp</span></div>
+        <div id="ledgerRows"></div>
       </div>
       <div id="amendBanner" class="hidden"><div class="amend-panel"><b>⚠ AMENDMENT</b><span id="amendNote"></span><span id="amendGhost" class="hidden"></span><span class="amend-ack">— press or tap to acknowledge —</span></div></div>
       <div id="caseCard"></div>
