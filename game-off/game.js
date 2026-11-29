@@ -46,9 +46,10 @@ const stream = (p) => LOGIC.makeRng(`${SEED}|${G.day}|${p}`);
 // ?seed= is the only supported URL override (daily docket vs custom docket).
 
 // ---------- audio: one shared context (score.js) ----------
-/* score.js owns the AudioContext and the composed score — one chart played
- * by code, no files, so file:// and the itch embed hear the same thing.
- * game.js only calls it and reports mute policy. */
+/* score.js owns the AudioContext and the composed synth score. Licensed
+ * bookend music and the mastered paper-draw foley are local files shipped in
+ * audio/ — never remote — so file:// and the itch embed hear the same thing.
+ * game.js only calls them and reports mute policy. */
 const { audio, scoreSynth } = window.NIGHT_SHIFT_SCORE;
 function tone(freq, dur = 0.09, type = "square", vol = 0.04, when = 0) {
   try {
@@ -61,6 +62,99 @@ function tone(freq, dur = 0.09, type = "square", vol = 0.04, when = 0) {
     o.connect(g).connect(ac.destination);
     o.start(t); o.stop(t + dur + 0.02);
   } catch { /* no audio */ }
+}
+/* Generated tactile foley: one reviewed heavy-card draw, mastered to the
+ * decisive 0.4s gesture. WebAudio is the low-latency path on http(s); an
+ * HTMLAudio path preserves file:// play. The procedural burst remains as the
+ * fallback, not a layered doubling of the real paper. */
+const paperDraw = {
+  buffer: null,
+  loading: null,
+  webFailed: false,
+  element: null,
+  elementFailed: false,
+  active: new Set(),
+  bus: null,
+  lastAt: 0,
+};
+function paperBus() {
+  try {
+    if (!paperDraw.bus) {
+      const g = audio().createGain();
+      g.gain.value = audioMuted ? 0 : 1;
+      g.connect(audio().destination);
+      paperDraw.bus = g;
+    }
+    return paperDraw.bus;
+  } catch { return null; }
+}
+function paperElement() {
+  if (paperDraw.element || paperDraw.elementFailed) return paperDraw.element;
+  try {
+    const a = new Audio("audio/paper-draw.wav");
+    a.preload = "auto";
+    a.muted = audioMuted;
+    a.onerror = () => { paperDraw.elementFailed = true; paperDraw.element = null; };
+    paperDraw.element = a;
+  } catch { paperDraw.elementFailed = true; }
+  return paperDraw.element;
+}
+function loadPaperDraw() {
+  if (paperDraw.buffer || paperDraw.loading || paperDraw.webFailed) return;
+  if (location.protocol === "file:") { paperElement(); return; }
+  try {
+    const ac = audio();
+    paperDraw.loading = fetch("audio/paper-draw.wav")
+      .then((r) => { if (!r.ok) throw new Error(`paper draw ${r.status}`); return r.arrayBuffer(); })
+      .then((bytes) => ac.decodeAudioData(bytes))
+      .then((buf) => { paperDraw.buffer = buf; })
+      .catch(() => { paperDraw.webFailed = true; paperElement(); });
+  } catch { paperDraw.webFailed = true; paperElement(); }
+}
+function playPaperDraw() {
+  if (audioMuted) return;
+  // fast ledger browsing may overlap a little, but never becomes a comb filter
+  const now = performance.now();
+  if (now - paperDraw.lastAt < 120) return;
+  paperDraw.lastAt = now;
+  const rate = 0.98 + Math.random() * 0.05;
+  const vol = 0.22;
+  if (!paperDraw.buffer) loadPaperDraw();
+  if (paperDraw.buffer) {
+    try {
+      const ac = audio();
+      const src = ac.createBufferSource();
+      const g = ac.createGain();
+      src.buffer = paperDraw.buffer;
+      src.playbackRate.value = rate;
+      g.gain.value = vol;
+      src.connect(g); g.connect(paperBus() || ac.destination);
+      src.start();
+      return;
+    } catch { /* fall through to the element/procedural paths */ }
+  }
+  const base = paperElement();
+  if (base && !paperDraw.elementFailed) {
+    try {
+      const a = base.cloneNode();
+      a.volume = vol;
+      a.muted = audioMuted;
+      a.playbackRate = rate;
+      paperDraw.active.add(a);
+      a.onended = () => paperDraw.active.delete(a);
+      const p = a.play();
+      if (p && p.catch) p.catch(() => { paperDraw.active.delete(a); noiseBurst(.16, 1800, .05); });
+      return;
+    } catch { /* procedural fallback below */ }
+  }
+  noiseBurst(.16, 1800, .05);
+}
+function setPaperDrawMuted() {
+  if (paperDraw.bus) {
+    try { paperDraw.bus.gain.setValueAtTime(audioMuted ? 0 : 1, audio().currentTime); } catch { /* no bus yet */ }
+  }
+  for (const a of paperDraw.active) a.muted = audioMuted;
+  if (paperDraw.element) paperDraw.element.muted = audioMuted;
 }
 const sfx = {
   tick:   () => tone(720, .04, "square", .03),
@@ -75,7 +169,7 @@ const sfx = {
   rise:   (i) => tone(340 + i * 70, .06, "triangle", .035),
   klaxon: () => [440, 330, 440, 330, 550, 330].forEach((f, i) => tone(f, .14, "square", .06, i * .17)),
   thud:   () => { thudDrop(); tone(1400, .03, "square", .03, .02); },
-  slide:  () => noiseBurst(.16, 1800, .05),
+  slide:  () => playPaperDraw(),
   shutter:() => { noiseBurst(.07, 900, .06); noiseBurst(.07, 1400, .05, .09); },
   click:  () => { tone(240, .025, "square", .05); noiseBurst(.05, 3000, .05, .03); },
   tickHi: (left) => tone(880 + (3 - left) * 160, .035, "square", .035),
@@ -3693,6 +3787,7 @@ document.addEventListener("keydown", (e) => {
     }
     score.setMuted();
     setLicensedMuted();
+    setPaperDrawMuted();
     applyRain();
     savePrefs();
     return;
@@ -4361,6 +4456,7 @@ function resumeGame(s) {
     .filter((sub) => sub.card);
 
   audio();
+  loadPaperDraw();
   initAmbient();
   titleEl.classList.add("hidden");
   gameEl.classList.remove("hidden");
@@ -4400,6 +4496,7 @@ function startGame(seed) {
   G.machineFile = [];
   clearSave(); // a fresh clock-in ends any unfinished shift
   audio();
+  loadPaperDraw();
   initAmbient();
   titleEl.classList.add("hidden");
   gameEl.classList.remove("hidden");
@@ -4438,6 +4535,7 @@ function startOvertime(seed) {
     prediction: null, predictionHit: null, predictions: 0, predHits: 0, nightMemo: "", machineFile: [],
   });
   audio();
+  loadPaperDraw();
   initAmbient();
   titleEl.classList.add("hidden");
   gameEl.classList.remove("hidden");
@@ -4475,6 +4573,7 @@ function startMachine(seed) {
     prediction: null, predictionHit: null, predictions: 0, predHits: 0, nightMemo: "", machineFile: [],
   });
   audio();
+  loadPaperDraw();
   initAmbient();
   titleEl.classList.add("hidden");
   gameEl.classList.remove("hidden");
@@ -4493,6 +4592,7 @@ function clockIn(seed) {
   // the licensed jazz carries straight through the punch — clocking in
   // changes your job, not the room
   audio();
+  loadPaperDraw();
   initAmbient();
   const b = $("startBtn");
   if (calmMotion()) { startGame(seed); return; }
@@ -4513,6 +4613,7 @@ $("againBtn").addEventListener("click", () => location.reload());
 // any phase (never one that was faded out on purpose)
 ["pointerdown", "pointerup", "touchend", "click", "keydown"].forEach((ev) =>
   document.addEventListener(ev, () => {
+    loadPaperDraw();
     const t = licensed.title;
     if (document.body.dataset.phase === "title" || (t && t.paused && !t.__fadeOut))
       playLicensed("title", { loop: true });
@@ -4611,6 +4712,7 @@ if (savedRun) {
   rBtn.setAttribute("data-tip", "Saved on this device — pick up exactly where the shift stopped.");
   rBtn.addEventListener("click", () => {
     audio();
+    loadPaperDraw();
     initAmbient();
     resumeGame(savedRun);
   });

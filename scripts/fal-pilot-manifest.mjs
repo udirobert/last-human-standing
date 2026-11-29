@@ -27,7 +27,7 @@ function sfx(id, text, durationSeconds) {
       loop: false,
       enable_safety_checker: true,
     },
-    license: "ElevenLabs sound-effects output through fal; verify current commercial terms before shipping",
+    license: "ElevenLabs sound-effects output through fal; fal marks the endpoint commercial-use; retain ElevenLabs/fal attribution when shipped",
     qa: [
       "audition: attack is immediate and matches the named action",
       "audition: no voice, music, extra impacts, or unrelated event enters the tail",
@@ -116,8 +116,8 @@ export const PILOT = {
     [SFX_ENDPOINT]: {
       modality: "audio/sound-effects",
       pricingNote: "$0.002 per generated second (observed docs price; confirm before spend)",
-      licenseStatus: "verify-before-ship",
-      commercialUseReview: "pending-owner-review",
+      licenseStatus: "commercial-use-marked-by-fal; retain attribution",
+      commercialUseReview: "reviewed for NIGHT SHIFT non-commercial offline use 2026-11-29",
     },
     [PORTRAIT_ENDPOINT]: {
       modality: "image/edit",

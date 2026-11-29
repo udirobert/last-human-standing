@@ -30,6 +30,9 @@ node "$GAME_DIR/test-finale.mjs"
 echo "=== 1f. Verifying Overtime Still Runs Its Days (spine trim) ==="
 node "$GAME_DIR/test-overtime.mjs"
 
+echo "=== 1g. Verifying Shipped Audio Assets, Provenance, and Wiring ==="
+node "$ROOT_DIR/scripts/smoke-audio.mjs"
+
 echo "=== 2. Building itch.io HTML5 Zip Archive ==="
 mkdir -p "$ROOT_DIR/dist"
 cd "$GAME_DIR"

@@ -13,7 +13,7 @@ Offline production tooling for fal-generated sound, image, and video candidates.
 7. **Recover, never repurchase.** If a request times out, use `--resume <request-id>`; the runner does not cancel and resubmit automatically.
 8. **No baked language or evidence.** Visual prompts explicitly refuse text, letters, numbers, logos, stamps, postmarks, UI, and evidence-like marks. Text remains DOM/SVG.
 9. **Fairness before flourish.** Every recurring filer gets an unmask variant, so generated payoff art cannot itself reveal the machine.
-10. **Licenses are verified before shipping.** Manifest entries currently say *verify current commercial terms before shipping*. Accepted assets may not enter a public build until that review is completed and `game-off/LICENSE-CREDITS.txt` is updated.
+10. **Licenses are verified before shipping.** Accepted assets may not enter a public build until the endpoint review is completed and `game-off/LICENSE-CREDITS.txt` is updated. The ElevenLabs SFX route is reviewed for this non-commercial offline release; portrait/video routes still require their own review before shipping.
 
 ## Files
 
@@ -23,6 +23,7 @@ Offline production tooling for fal-generated sound, image, and video candidates.
 | `scripts/fal-run.mjs` | Dry-run planner, capped generation runner, downloader, ffmpeg optimizer, ledger writer, timeout recovery |
 | `scripts/fal-vision-qa.mjs` | Optional paid vision/video inspection of completed candidates; also dry-run by default |
 | `scripts/fal-validate.mjs` | Free local validation of manifest discipline, fairness coverage, runtime isolation, ledger hashes, and candidate budgets |
+| `scripts/fal-master-audio.mjs` | Masters a reviewed raw audio take locally: trim/fade, two-pass loudnorm, WAV encode, post-decode measurements, ledger provenance |
 | `scripts/fal-accept.mjs` | Copies one human-reviewed candidate into `game-off/art` or `game-off/audio` and logs acceptance provenance |
 | `docs/fal-assets/night-shift/pilot/spend-ledger.jsonl` | Created only after approved generation or QA |
 
@@ -147,11 +148,17 @@ Example portrait acceptance:
 node scripts/fal-accept.mjs unmask-mara-take2 game-off/art/unmask-mara.webp --reviewed
 ```
 
-Example sound acceptance:
+Example sound mastering and acceptance:
 
 ```bash
-node scripts/fal-accept.mjs paper-draw-take1 game-off/audio/paper-draw.mp3 --reviewed
+node scripts/fal-master-audio.mjs paper-draw-take1 \
+  --trim-start 0.50 --trim-end 0.90 --fade-in 0.008 --fade-out 0.035
+node scripts/fal-accept.mjs paper-draw-take1 game-off/audio/paper-draw.wav --reviewed
 ```
+
+Short tactile one-shots are mastered as WAV when size permits so mp3 encoder
+padding and pre-echo do not soften the action. Larger beds and music-like loops
+should use a compressed format instead.
 
 Acceptance copies bytes and logs provenance. It does **not** wire the asset into gameplay. Runtime wiring must be a separate reviewed code change, followed by license/credits updates and the full packaging gate:
 
@@ -174,4 +181,4 @@ Recovery downloads the existing provider result; it does not buy the job again a
 
 ## Current status
 
-Pipeline implemented and locally validated. The first cheap route probe has been generated: `sfx/paper-draw-take1`, fal request `01a22534-f28c-7cf2-9743-81109f17c8b3`, ledger-estimated cost **$0.0024**. It is downloaded, hashed, loudness-normalized, and **pending human listening/review**. No portrait, video, batch generation, or paid vision QA has run yet.
+The first cheap route probe is complete and accepted: `sfx/paper-draw-take1`, fal request `01a22534-f28c-7cf2-9743-81109f17c8b3`, ledger-estimated cost **$0.0024**. The owner listened and approved the source take; the decisive 0.50–0.90s draw was mastered locally to `game-off/audio/paper-draw.wav`, wired as the paper-slide foley with WebAudio plus file:// and procedural fallbacks, license-reviewed, credited, measured, and validated. No portrait, video, batch generation, or paid vision QA has run yet.

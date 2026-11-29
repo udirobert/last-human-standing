@@ -117,11 +117,18 @@ if (ledger.length) {
     if (!existsSync(resultPath)) warn(`missing raw provider result JSON beside ${e.rawPath}`);
     if (/^https?:\/\//.test(e.rawPath)) bad(`provider URL stored instead of local file for ${e.jobId}`);
   }
-  for (const e of ledger.filter((x) => x.event === "accepted")) {
+  const acceptedByTarget = new Map();
+  for (const e of ledger.filter((x) => x.event === "accepted")) acceptedByTarget.set(e.targetPath, e);
+  for (const e of acceptedByTarget.values()) {
     const tp = resolve(ROOT, e.targetPath || "");
     if (!e.targetPath || !existsSync(tp)) bad(`accepted target missing ${e.targetPath || "(none)"}`);
     else if (e.targetSha256 && sha256(readFileSync(tp)) !== e.targetSha256) bad(`accepted target hash mismatch ${e.targetPath}`);
     if (!e.humanReviewed) bad(`accepted ${e.jobId} lacks humanReviewed provenance`);
+  }
+  for (const e of ledger.filter((x) => x.event === "mastered")) {
+    const mp = resolve(ROOT, e.masteredPath || "");
+    if (!e.masteredPath || !existsSync(mp)) bad(`mastered artifact missing ${e.masteredPath || "(none)"}`);
+    else if (e.masteredSha256 && sha256(readFileSync(mp)) !== e.masteredSha256) bad(`mastered artifact hash mismatch ${e.masteredPath}`);
   }
   const total = new Map();
   for (const e of ledger.filter((x) => ["submitted", "completed", "timeout", "failed", "qa-submitted", "qa-completed"].includes(x.event))) {

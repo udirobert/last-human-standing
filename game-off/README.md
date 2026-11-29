@@ -193,6 +193,9 @@ not the chart: the horn sting and chord on a catch, the resolve chord at
 dawn, and the room — a whisper-quiet sub-bass bed, vinyl crackle, and
 procedural rain on the office window that gets wetter each night of the
 week, with the odd far-off thunder roll while the audit desk is lit.
+Paper movement uses one reviewed generated foley master
+(`audio/paper-draw.wav`) through a low-latency WebAudio path, with
+HTMLAudio for file:// and the procedural paper burst as fallback.
 `M` toggles audio. A skippable WeLoveIndies intro tag plays once on
 first load (their license's credit condition).
 
@@ -203,9 +206,11 @@ between-night scenes and ending plates were generated with Recraft
 (custom in-house style; prompts and sources in the source repository's
 `docs/night-shift-art-manifest.json`); the brass seal render is
 Hyper3D Rodin; music licensed from WeLoveIndies ("Manhattan Lounge",
-"Blue In Green" — F/demo license, credited in-game); stings, foley and
-sound design are composed WebAudio (`score.js`); the paper UI is inline
-SVG. All proceedings fictional. Full license text:
+"Blue In Green" — F/demo license, credited in-game); paper-draw foley
+was generated with ElevenLabs Sound Effects v2 through fal.ai and mastered
+locally; the remaining stings, foley and sound design are composed
+WebAudio (`score.js`); the paper UI is inline SVG. All proceedings
+fictional. Full license text:
 `LICENSE-CREDITS.txt`.
 
 ## Status

@@ -44,7 +44,8 @@ if (!completed) {
   console.error(`FAIL — no completed ledger entry for ${jobId}`);
   process.exit(1);
 }
-const sourceRel = completed.optimizedPath || completed.rawPath;
+const mastered = [...entries].reverse().find((e) => e.event === "mastered" && e.jobId === jobId);
+const sourceRel = mastered?.masteredPath || completed.optimizedPath || completed.rawPath;
 const source = resolve(ROOT, sourceRel);
 const target = resolve(ROOT, targetArg);
 if (!existsSync(source)) {
@@ -56,14 +57,16 @@ if (existsSync(target) && !flags.includes("--replace")) {
   process.exit(1);
 }
 const bytes = readFileSync(source);
-const expectedHash = completed.optimizedPath === sourceRel ? completed.optimizedSha256 : completed.rawSha256;
+const expectedHash = mastered?.masteredPath === sourceRel
+  ? mastered.masteredSha256
+  : completed.optimizedPath === sourceRel ? completed.optimizedSha256 : completed.rawSha256;
 if (expectedHash && sha256(bytes) !== expectedHash) {
   console.error(`FAIL — source hash no longer matches ledger for ${sourceRel}`);
   process.exit(1);
 }
 mkdirSync(dirname(target), { recursive: true });
 copyFileSync(source, target);
-appendFileSync({
+appendFileSync(LEDGER, JSON.stringify({
   event: "accepted",
   at: new Date().toISOString(),
   project: PILOT.project,
@@ -78,7 +81,8 @@ appendFileSync({
   targetBytes: bytes.length,
   license: completed.license,
   humanReviewed: true,
-});
+  masteredFrom: mastered?.masteredPath || null,
+}) + "\n");
 console.log(`accepted ${jobId}`);
 console.log(`  ${sourceRel} -> ${targetArg}`);
 console.log("next: wire the asset deliberately, update LICENSE-CREDITS/provenance, then run the game packaging gate");

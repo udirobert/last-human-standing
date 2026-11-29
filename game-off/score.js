@@ -1,6 +1,5 @@
 /* NIGHT SHIFT — the composed score (Game Off 2026, W5).
- * One chart, played by code — no audio files, so file:// and the itch
- * embed hear the same thing. This module owns the shared AudioContext,
+ * One chart, played by code. This module owns the shared AudioContext,
  * the voices, and an offline WAV renderer: scripts/audio-lab.html
  * auditions and downloads every arrangement without opening the game.
  *

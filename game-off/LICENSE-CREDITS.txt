@@ -14,5 +14,9 @@ Original submission for GitHub Game Off 2026 (theme: SHIFT).
   reduced-motion players.
 - Brass seal render in art/rodin-stamp.webp generated with Hyper3D
   Rodin (Gen-2.5); source GLB archived outside the shipped package.
+- Paper-draw foley in audio/paper-draw.wav generated with ElevenLabs
+  Sound Effects v2 through fal.ai, then edited and mastered locally for
+  this non-commercial jam release. Generative-tool attribution is kept
+  here deliberately.
 - Runs standalone from file:// or any static web server; no network calls.
 - All proceedings and characters depicted are fictional.

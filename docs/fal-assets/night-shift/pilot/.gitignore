@@ -6,5 +6,6 @@ validation-report.json
 */raw/*
 !*/raw/*.result.json
 */optimized/
+*/mastered/
 qa-tmp/
 input-cache/
