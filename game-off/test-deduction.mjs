@@ -3,13 +3,16 @@
  * 2000 seeds x 5 nights with the machine's file accumulating night to night.
  *
  * Proves:
- *  (i)   every night has a unique route suspect and it is the machine
+ *  (i)   route nights have a unique route suspect and it is the machine
  *  (ii)  every relational accusation has at least two human corroborators
  *  (iii) no human filing carries chargeable evidence
- *  (iv)  a comparative reader using public network laws catches 5/5
- *  (v)   a single-card scanner never has a perfect week and misses most
- *        machines outright
- *  (vi)  night-four exact repetitions are genuinely in the machine file
+ *  (iv)  a reconciling reader using routes, notes, stories and the file catches 5/5
+ *  (v)   night three is a negative-space story night: the route web is
+ *        consistent, no relational evidence exists, and the only charge is
+ *        the machine's story/origin contradiction
+ *  (vi)  a route-only reader misses every night-three machine
+ *  (vii) an isolated absolute-value scanner never catches a machine
+ *  (viii) night-four exact repetitions are genuinely in the machine file
  * Run: node test-deduction.mjs */
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -39,6 +42,8 @@ const seats = [0, 0, 0, 0, 0];
 const corroboratorCounts = [];
 let repeatN = 0, repeatOK = 0, copyN = 0, copyExact = 0;
 let routeDecoyN = 0, blindDecoySolves = 0, forgedExpressN = 0;
+let routeOnlyCaught = 0, routeOnlyNight3Misses = 0;
+let storyConsistentN = 0, storyEvidenceN = 0, storyExpressDecoyN = 0, storySharedLineN = 0, storyBlindExpressN = 0;
 
 for (let seed = 0; seed < N; seed++) {
   const machineFile = [];
@@ -59,11 +64,24 @@ for (let seed = 0; seed < N; seed++) {
     const rel = LOGIC.relationalEvidence(tels);
     const suspects = LOGIC.routeSuspects(tels);
 
-    // (i) the route web itself must point at exactly one row: the machine
-    assert(rel, `s${seed} d${d}: no relational evidence`);
-    assert(suspects.length === 1 && suspects[0] === botI,
-      `s${seed} d${d}: route suspects ${suspects}, bot ${botI}`);
-    assert(rel && rel.index === botI, `s${seed} d${d}: relational evidence does not charge bot`);
+    // (i)/(v) route nights point at exactly one row: the machine. Night three
+    // is the deliberate negative space: the whole route web agrees, so the
+    // player must leave the ledger and reconcile postmark against story.
+    if (d !== 2) {
+      assert(rel, `s${seed} d${d}: no relational evidence`);
+      assert(suspects.length === 1 && suspects[0] === botI,
+        `s${seed} d${d}: route suspects ${suspects}, bot ${botI}`);
+      assert(rel && rel.index === botI, `s${seed} d${d}: relational evidence does not charge bot`);
+    } else {
+      assert(!rel, `s${seed} d${d}: negative-space night unexpectedly has relational evidence`);
+      assert(LOGIC.routeConsistentSet(tels), `s${seed} d${d}: negative-space route web is not consistent`);
+      const ev = marks[botI].tel.evidence || [];
+      assert(ev.length === 1 && ev[0].type === "story-contradiction" && ev[0].keys.join(",") === "origin",
+        `s${seed} d${d}: night-three machine evidence is not exactly story/origin: ${JSON.stringify(ev)}`);
+      if (LOGIC.routeConsistentSet(tels)) storyConsistentN++;
+      if (ev.length === 1 && ev[0].type === "story-contradiction") storyEvidenceN++;
+      if (marks.some((m, i) => !cases[i].bot && m.tel.origin === tels[botI].origin)) storySharedLineN++;
+    }
 
     // (ii) the corroboration is real: at least two human rows, same exact line,
     // mutually consistent with each other, each inconsistent with the machine
@@ -140,8 +158,11 @@ for (let seed = 0; seed < N; seed++) {
         !LOGIC.routeConsistentPair(stripped[i], stripped[j])));
     if (routeDecoy) {
       routeDecoyN++;
+      if (d === 2) storyExpressDecoyN++;
       const blind = LOGIC.routeSuspects(stripped);
       if (blind.length === 1 && blind[0] === botI) blindDecoySolves++;
+      if (d === 2 && blind.length === 1 && !cases[blind[0]].bot && marks[blind[0]].note === LOGIC.EXCUSE_NOTES.latency)
+        storyBlindExpressN++;
     }
     if (d === 4 && marks[botI].note === LOGIC.EXCUSE_NOTES.latency) {
       forgedExpressN++;
@@ -149,13 +170,39 @@ for (let seed = 0; seed < N; seed++) {
         `s${seed} d${d}: forged express machine is genuinely express-fast`);
     }
 
-    // bots under the game's strike pressure
+    // bots under the game's strike pressure. The reconciling reader uses the
+    // public laws in order: clear the route web, then reconcile the story when
+    // the web agrees. The route-only reader is deliberately missing the story
+    // layer; the scanner is deliberately missing both comparison layers.
     const publicRel = LOGIC.relationalEvidence(tels);
-    if (publicRel && publicRel.index === botI) readerCaught++;
-    else readerStrikes++;
+    if (publicRel && publicRel.index === botI) {
+      readerCaught++;
+      routeOnlyCaught++;
+    } else if (d === 2) {
+      // Read the public story law itself, not the machine's attached evidence:
+      // exactly one row's origin kind should fail to reconcile with its card.
+      const storySuspects = marks.map((m, i) => ({ m, i })).filter(({ m, i }) => {
+        const st = (cases[i].card.tags || {}).setting || "indoor";
+        const originIndoor = /^EXT GATE /.test(m.tel.origin);
+        return st === "indoor" ? !originIndoor : originIndoor;
+      }).map(({ i }) => i);
+      assert(storySuspects.length === 1 && storySuspects[0] === botI,
+        `s${seed} d${d}: public story-law suspects ${storySuspects}, bot ${botI}`);
+      if (storySuspects[0] === botI) readerCaught++;
+      else readerStrikes++;
+      routeOnlyNight3Misses++;
+    } else {
+      readerStrikes++;
+    }
 
+    const absoluteGrounds = (m) => KEYS.filter((k) => {
+      if (k === "origin") return m.tel.origin === "GATE 0" && m.note !== LOGIC.EXCUSE_NOTES.origin;
+      if (k === "receipt") return LOGIC.oddField(k, m.tel, m.filedMin) && m.note !== LOGIC.EXCUSE_NOTES.receipt;
+      if (k === "latency") return LOGIC.oddField(k, m.tel, m.filedMin) && m.note !== LOGIC.EXCUSE_NOTES.latency;
+      return LOGIC.oddField(k, m.tel, m.filedMin) && m.note !== LOGIC.EXCUSE_NOTES.hops;
+    });
     marks.forEach((m, i) => {
-      const local = LOGIC.grounds(cases[i].card, m.filedMin, m.tel, m.note, machineFile);
+      const local = absoluteGrounds(m);
       const isBot = !!cases[i].bot;
       if (local.length) { if (isBot) scannerCaught++; else scannerStrikes++; }
       else if (isBot) { scannerStrikes++; scannerMisses++; }
@@ -176,7 +223,9 @@ for (let seed = 0; seed < N; seed++) {
 }
 
 console.log(`${N} seeds x 5 nights:`);
-console.log(`  unique route suspect is the machine: ${readerPerfect}/${N} perfect weeks`);
+console.log(`  reconciling reader perfect weeks: ${readerPerfect}/${N}`);
+console.log(`  night-three negative space: consistent ${storyConsistentN}/${N} · story-only evidence ${storyEvidenceN}/${N} · express scent ${storyExpressDecoyN}/${N} · machine shares a line ${storySharedLineN}/${N} · note-blind scent is the express human ${storyBlindExpressN}/${N}`);
+console.log(`  route-only reader catches: ${routeOnlyCaught}/${N * 5} · night-three misses ${routeOnlyNight3Misses}/${N}`);
 console.log(`  route split: copy ${routeTypes["route-copy"]} · inversion ${routeTypes["route-inversion"]}`);
 console.log(`  corroborators/machine: min ${Math.min(...corroboratorCounts)} · avg ${(corroboratorCounts.reduce((a, b) => a + b, 0) / corroboratorCounts.length).toFixed(2)}`);
 console.log(`  route-copy exact duplicate observed: ${copyExact}/${copyN}`);
@@ -193,7 +242,14 @@ console.log(`  bot seat distribution: ${seats.map((n) => (n / (N * 5) * 100).toF
 assert(readerPerfect === N, "comparative reader must be perfect");
 assert(scannerPerfect === 0, "single-card scanner had a perfect week");
 assert(scannerCut / N > 0.9, "scanner should usually be cut by strike pressure");
-assert(scannerMisses / machines > 0.5, "scanner must miss most relational machines");
+assert(scannerMisses === machines, "isolated absolute scanner caught a machine");
+assert(routeOnlyCaught === N * 4, "route-only reader should solve exactly the four route nights");
+assert(routeOnlyNight3Misses === N, "route-only reader did not miss every night-three machine");
+assert(storyConsistentN === N, "night-three route web is not always consistent");
+assert(storyEvidenceN === N, "night-three machine is not always story-only evidence");
+assert(storyExpressDecoyN === N, "night-three express scent is not guaranteed");
+assert(storyBlindExpressN === N, "night-three note-blind reading does not point uniquely at the express human");
+assert(storySharedLineN / N > 0.65, "night-three machine too rarely hides inside a human line");
 assert(repeatOK === repeatN, "night-four repetition is not always genuine");
 assert(copyExact === copyN, "route-copy lacks an exact duplicate");
 assert(routeDecoyN > N, "express route decoys are too rare to shape the week");

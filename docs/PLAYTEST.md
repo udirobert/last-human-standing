@@ -95,20 +95,25 @@ paid off — and whether night 1 holds once the training wheels come off.
 4. "Were you comparing rows before accusing, or still scanning each card
    for one odd line?" The redesign fails if the honest answer is still
    isolated scanning.
-5. "Did the excused human oddities feel fair?" They should distinguish
+5. "On night three, what did you do once the routes stopped accusing
+   anyone?" The desired read is negative-space deduction: clear the
+   express scent, notice the route web agrees, then open the papers and
+   reconcile SENT FROM with the story. If they say they were stuck or
+   simply guessed, the memo/nudge is not teaching the shift.
+6. "Did the excused human oddities feel fair?" They should distinguish
    *odd but explained* from *locally plausible but impossible beside the
    other rows*. If they met an express route, ask: "Why was the fast
    over-stopped human legal?" They should mention the note fitting the
    numbers, not merely the presence of a note.
-6. "Did you ever distrust a clerk's note?" Night five may forge the
+7. "Did you ever distrust a clerk's note?" Night five may forge the
    express vocabulary on a trip that is not genuinely express-fast. The
    desired read is quantitative: the words do not fit the numbers.
-7. "Could you read and use the ledger on your screen?" Note device and
+8. "Could you read and use the ledger on your screen?" Note device and
    window size. Mobile scroll is acceptable; hidden stamp controls or
    horizontal overflow are not.
-8. "Did the night-summary proof make the catch clearer or more
+9. "Did the night-summary proof make the catch clearer or more
    satisfying?" It should let them repeat the deduction in one sentence.
-9. "Did clearing the tray after the catch feel sharp, or too short?"
+10. "Did clearing the tray after the catch feel sharp, or too short?"
    Elimination is intentional once the only machine is proven; watch for
    lost closure rather than lost difficulty.
 
@@ -121,6 +126,7 @@ paid off — and whether night 1 holds once the training wheels come off.
 | First catch is a guess | The 2-tell night zero is too subtle — check the strip renders the seeded tells |
 | "Still don't know what the game is" at night 1 | The premise didn't survive night zero — re-check the tray summary line |
 | Strikes feel random | Verdict line isn't naming the field — tighten `auditSummary` copy |
+| Night three ends in a guess or a stall | The negative-space shift isn't taught — first check whether the player cleared the express scent, then whether the memo/nudge made them reopen the paper |
 | "The music is weird" / hum complaint | `initAmbient` mix — drone must stay under attention; owner ear-check first |
 | Skips everything before the first stamp | Skippable is working, but check they still got premise → catch (test says they must) |
 | Can't name a regular or what a stamp costs a person | The Register layer isn't landing — check P.S. visibility (dwell/typography) before adding more story |

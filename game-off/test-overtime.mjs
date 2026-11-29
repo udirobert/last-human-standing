@@ -54,7 +54,7 @@ await sleep(300);
 window.startOvertime("ot-verify-1");
 await sleep(400);
 
-for (let n = 0; n < 2; n++) {
+for (let n = 0; n < 3; n++) {
   /* day: the docket is real and the rule is sealed */
   ok(`ot day ${n + 1}: the day docket is up (overtime keeps days)`, G().phase === "day" && G().docket.length > 0);
   ok(`ot day ${n + 1}: the docket has HUMAN + SUS precedents`,
@@ -81,6 +81,11 @@ for (let n = 0; n < 2; n++) {
   const subs = G().auditSubs;
   ok(`ot day ${n + 1}: five filings, one machine`, subs.length === 5 && subs.filter((s) => s.bot).length === 1);
   const botIdx = subs.findIndex((s) => s.bot);
+  if (n === 2) {
+    const ev = subs[botIdx].tel.evidence || [];
+    ok("ot night three keeps the negative-space story evidence",
+      ev.length === 1 && ev[0].type === "story-contradiction" && ev[0].others.length === 0);
+  }
   /* stamp HUMAN on the humans, SUS + tell on the machine */
   for (let i = 0; i < 5; i++) {
     if (subs[i].autoCleared) {
@@ -116,7 +121,7 @@ for (let n = 0; n < 2; n++) {
   await sleep(500);
 }
 
-ok("overtime is still a deduction + audit week", G().mode === "ot" && G().day === 2);
+ok("overtime is still a deduction + audit week", G().mode === "ot" && G().day === 3);
 
 console.log(fail ? `OVERTIME FAIL — ${fail} broken, ${pass} ok` : `OVERTIME PASS — ${pass} checks`);
 console.log("JS errors:", errors.length ? errors : "none");

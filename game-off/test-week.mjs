@@ -55,7 +55,7 @@ const jargon = (where) => {
  * machine; returns true if the machine was caught.
  * mode "wave": wave the machine through and wrongly SUS the first human
  * (feeds the between-night panel's other two captions). */
-async function workNight(mode) {
+async function workNight(mode, nightIndex = -1) {
   let caught = false, psChecked = 0;
   for (let i = 0; i < G().auditSubs.length; i++) {
     const dealt = G().auditSubs[i];
@@ -75,17 +75,27 @@ async function workNight(mode) {
     }
     const sub = G().auditSubs[i];
     if (sub.bot && mode !== "wave") {
+      if (nightIndex === 2) {
+        const evs = sub.tel.evidence || [];
+        ok("night three machine evidence is exactly story-only",
+          evs.length === 1 && evs[0].type === "story-contradiction" && evs[0].keys[0] === "origin");
+      }
       window.stamp("SUS");
       await sleep(150);
       const tell = sub.tel.tells[0];
       window.flagField(tell);
       await sleep(100);
+      if (nightIndex === 2)
+        ok("night three story catch needs no corroborating row", !sub.pendingLink);
       if (sub.pendingLink) {
         const ev = sub.tel.evidence.find((e) => e.type === "route-copy" || e.type === "route-inversion");
         window.linkEvidence(ev.others[0]);
         await sleep(120);
       }
       if (sub.correct) caught = true;
+      if (nightIndex === 2)
+        ok("night three verdict names the story mismatch",
+          /but the story is (indoors|outdoors)/.test($("#caseCard .case-reason")?.textContent || ""));
       jargon(`case ${i + 1} verdict`);
       const ps = $("#caseCard .ps-slip");
       ok("machine's paper answers with its own P.S. once stamped",
@@ -171,13 +181,18 @@ for (let n = 0; n < 5; n++) {
   ok(`night ${n + 1} is an audit (no day docket)`, G().phase === "audit" && G().coldOpen === false);
   const label = d.querySelector("#dayDots .day-label").textContent;
   ok(`night ${n + 1} label reads NIGHT`, /NIGHT/.test(label));
-  const caught = await workNight(n === 1 ? "wave" : "catch");
+  const caught = await workNight(n === 1 ? "wave" : "catch", n);
   caughtAny = caughtAny || caught;
   // the last stamp's P.S. dwell (2.6s) ends in the summary — poll for it
   for (let i = 0; i < 30 && !d.querySelector("#auditActions button"); i++) await sleep(300);
   jargon(`night ${n + 1} summary`);
   ok(`night ${n + 1} machine ${n === 1 ? "waved" : "caught"} via the postmark`,
     n === 1 ? !caught : caught);
+  if (n === 2) {
+    const proof = $("#auditSummary .sum-proof");
+    ok("night three summary states the negative-space proof",
+      !!proof && /story is (indoors|outdoors)/.test(proof.textContent) && /The rows agreed; the story did not/.test(proof.textContent));
+  }
   const btn = d.querySelector("#auditActions button");
   const isLast = n === 4;
   ok(`night ${n + 1} summary offers ${isLast ? "last call" : "next night"}`,

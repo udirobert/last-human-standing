@@ -69,11 +69,12 @@ choose whether to cut it, or let it belong.
 ## Full description
 
 **🌙 THE NIGHT DESK.** Every filing carries a postmark at the foot of the
-card — LATENCY · ORIGIN · RELAYS · RECEIPT — printed the same for every
-filer, nothing flagged. People file from somewhere: lag on the wire, a
-gate outside, relays, a receipt that comes after. And when a person's
-postmark *is* odd, the clerk's note says why — hand-delivered, walked in,
-priority queue. **The machine's contradiction has no honest excuse.**
+card — TRAVEL TIME · SENT FROM · STOPS · ARRIVED — printed the same for every
+filer, nothing flagged. People file from somewhere: hours on the wire, a
+gate or street box outside, stops, a receipt that comes after. And when a person's
+postmark *is* odd, the clerk's note says why — sent by express, handed in
+at the front desk, a direct line, a slow desk clock. **The machine's
+contradiction has no honest excuse.**
 
 Clear people `HUMAN` as you read; when the postmark gives the machine
 away, stamp it `SUS` (`H`/`S`/`←`/`→`). `SUS` is an accusation, and an
@@ -88,8 +89,7 @@ filed that night — and a new kind of lie:
 
 - **Night 1** — learn the network law: on the same exact line, more stops take longer.
 - **Night 2** — people break the route law too — but a genuine express note fits the numbers. Theirs is explained; the machine's isn't.
-- **Night 3** — its postmark looks ordinary alone, but it contradicts the other
-  rows and sometimes the story on the card.
+- **Night 3** — the negative-space night: clear the express scent and the routes agree. Then the paper itself testifies — its origin contradicts the story it is wearing.
 - **Night 4** — it has run out of new numbers. Open **its file** (`F`):
   one of tonight's postmarks repeats something it filed before.
 - **Night 5** — everything it has ever tried, once more — including a forged express note on a trip that is not express.
@@ -139,8 +139,8 @@ community collections.
 
 - One question on every screen: *which filing is the machine?*
 - One rule: a person's oddity has a reason written on the paper. Its doesn't.
-- It shifts every night — a new face, a new kind of lie: odd, unexcused,
-  contradicting the story, repeating itself
+- It shifts every night — a new face, a new kind of lie: route copies,
+  express decoys, a negative-space story contradiction, repetition, forgery
 - Point at it: circle the field with the grease pencil, then stamp
 - A correct catch clears the rest of the tray by elimination
 - Verdicts are shown, not explained — the photo unmasks, the desk circles
@@ -177,9 +177,9 @@ moment — the pencil circles the field, the stamp lands, the photo unmasks.
 | # | Card (3s)                              | Footage (5–6s)                                              |
 |---|----------------------------------------|-------------------------------------------------------------|
 | 1 | ONE FILING ISN'T HUMAN                 | Title card, then night zero: the five faces beat, premise line, one filing landing on the desk |
-| 2 | PEOPLE ARE ODD. PEOPLE EXPLAIN THEMSELVES. | Two paper cards back to back: `RELAYS 0` with the yellow note "hand-delivered — no relays crossed" (stamped HUMAN), then `RELAYS 0` with an ordinary note |
-| 3 | SPOT THE MACHINE                       | The flip: the grease pencil circles the field → `SUS · RELAYS` stamp bites → the red ring draws, +100, the ID photo glitches to grey: IT WORE TESS |
-| 4 | IT SHIFTS EVERY NIGHT                  | Quick cuts: a street box on an indoor filing · a receipt before the filing · the CRT file with the repeated latency · five different faces unmasking in the night tallies |
+| 2 | PEOPLE ARE ODD. PEOPLE EXPLAIN THEMSELVES. | The ledger: an over-stopped `24 min` trip looks impossible until the yellow note reads "sent by express — a fast trip" — stamped HUMAN |
+| 3 | SPOT THE MACHINE                       | The flip: circle `TRAVEL TIME` → `SUS` → tap the corroborating ledger row → the red thread draws, +125, the ID photo glitches to grey: IT WORE TESS |
+| 4 | IT SHIFTS EVERY NIGHT                  | Quick cuts: a street box on an indoor filing · the express scent cleared by its note · the CRT file with the repeated travel time · a forged express note whose numbers do not fit · five different faces unmasking |
 | 5 | DOES IT GET TO BELONG?                 | The finale ledger, the machine's final proof, the clause chosen, the pen signs — then the ending title |
 | 6 | Montage (6s, quick cuts on the beat)   | DOUBLE PAY stamp · the desk's red ring on a miss · third-strike CUT (room goes dark) · LAST HUMAN STANDING / THE DAY SHIFT IS AUTOMATED titles |
 | 7 | End slate (4s)                         | NIGHT SHIFT · Game Off 2026 · play in your browser · [itch URL] |

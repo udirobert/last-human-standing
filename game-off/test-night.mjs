@@ -285,6 +285,25 @@ for (let i = 0; i < 4; i++) {
   if (G().auditSubs[0].armed !== KEYS[i]) console.log("   dbg", window.eval(`JSON.stringify({storyOn: typeof storyOn !== "undefined" && storyOn, briefOpen: typeof briefOpen !== "undefined" && briefOpen, locked: G.auditLocked, idx: G.auditIdx, pick: G.auditSubs[G.auditIdx] && G.auditSubs[G.auditIdx].pick, pf: G.auditSubs[G.auditIdx] && G.auditSubs[G.auditIdx].pendingFlag, amending: G.amending, tourLock: G.tourLock, dossierHidden: $("dossier").classList.contains("hidden"), gameHidden: $("game").classList.contains("hidden")})`));
 }
 
+/* 10 — a correct HUMAN stamp on an explained oddity says why it was lawful */
+window.eval(`SEED = "excused-verify"; G.coldOpen = false; G.day = 1; G.strikes = 0; G.auditLocked = false; startAudit();`);
+await sleep(300);
+for (let g = 0; g < 6 && window.eval("briefOpen"); g++) {
+  window.eval("endBrief()");
+  await sleep(120);
+}
+const excusedIdx = window.eval(`G.auditSubs.findIndex((s) => !s.bot && Object.values(LOGIC.EXCUSE_NOTES).includes(s.note) && LOGIC.oddField(Object.keys(LOGIC.EXCUSE_NOTES).find((k) => LOGIC.EXCUSE_NOTES[k] === s.note), s.tel, s.filedMin))`);
+ok("night two deals an explained human oddity", excusedIdx >= 0);
+if (excusedIdx >= 0) {
+  window.eval(`clearLater(); G.auditIdx = ${excusedIdx}; G.auditLocked = false;`);
+  window.renderCase();
+  await sleep(150);
+  window.stamp("HUMAN");
+  await sleep(1700);
+  ok("correct explained HUMAN verdict says the note truly fits",
+    /the note truly explains it/.test($("#caseCard .case-reason")?.textContent || ""));
+}
+
 /* — no pre-decision leaks: before a stamp resolves, the machine's card
  * is indistinguishable from a person's. The only testimony is the
  * postmark against the paper. */

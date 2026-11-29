@@ -24,11 +24,12 @@ One docket, one machine — it wears a **different face every night** (a
 seeded permutation of the five senders, so today's faces are the same for
 everyone who clocks in), and the face's real owner never files. Learning
 a face buys you nothing — **the week escalates the comparison**: exact
-route copies, express human decoys whose notes genuinely fit, a second
-witness in a story or arrival time, a travel time repeated from its own
-file (**F** opens it), and finally a machine that has learned to forge
-the clerk's vocabulary. When the story week
-closes, the desk keeps running: **overtime** deals a fresh five-night
+route copies, express human decoys whose notes genuinely fit, a
+negative-space night where the routes clear themselves and only the story
+contradicts the postmark, a travel time repeated from its own file (**F**
+opens it), and finally a machine that has learned to forge the clerk's
+vocabulary. When the story week closes, the desk keeps running:
+**overtime** deals a fresh five-night
 run from a generated docket (new faces included) — a second daily
 ritual next to the week.
 
@@ -91,10 +92,10 @@ python3 -m http.server 8000
   more stops take longer unless the over-stopped trip is genuinely
   express**. A strange line *with* a fitting excuse is a person being
   human; a contradiction without one is the machine. Later nights ask
-  more: a street mailbox on an indoor story,
-  an arrival logged before the paper was sent, a route that cannot stand
-  beside the other filings, a travel time the
-  machine has already sent — check its file (`F`). Everything else is
+  more: a route that cannot stand beside the other filings, a night where
+  every route agrees and the wrong-kind origin contradicts the story, a
+  travel time the machine has already sent — check its file (`F`) — and a
+  forged express note whose numbers do not fit. Everything else is
   texture: the off-square drop, the quiet landing — every sender draws
   from the same pool, so none of it is a signature.
 - **Strikes**: the stakes are symmetric — a wrong stamp is a strike,
@@ -160,18 +161,21 @@ Verification — the tripwire, run it after touching the spine:
 - `node test-cold-open.mjs` drives the title → the three night-zero beats
   → the first catch in a headless DOM, including the title trim, the
   teaching grace, and the machine staying silent until it's caught
-  (36 checks).
-- `node test-night.mjs` proves the spine: HUMAN on a human pays, HUMAN on
-  the machine escapes, SUS always asks for grounds, a real tell is the
-  catch, a failed accusation on a human is a strike (18 checks).
+  (93 checks).
+- `node test-night.mjs` proves the audit spine: nonlinear ledger
+  inspection, HUMAN/SUS outcomes, corroborating-row accusations,
+  mid-accusation resume, wrong-link strikes, and the ledger payoff
+  (54 checks).
 - `node test-week.mjs` plays the rebuilt week end to end — night zero,
-  five night-only shifts, the finale (33 checks).
+  five night-only shifts including the negative-space third night, and
+  the finale (142 checks).
 - `node test-finale.mjs` proves the belong finale: across 12 seeds,
   exactly one clause ever cuts only the machine, and all three endings
-  (clean / collateral / belong) are reachable (88 checks).
-- `node test-overtime.mjs` proves overtime kept its deduction days: the
-  day docket deals, a passing card survives, and each night still audits
-  five filings with one machine (21 checks).
+  (clean / collateral / belong) are reachable (112 checks).
+- `node test-overtime.mjs` proves overtime kept its deduction days through
+  the first three days: the day docket deals, a passing card survives,
+  and each night still audits five filings with one machine — night three
+  included (35 checks).
 
 The day/night shift is `body[data-shift]` + CSS variables; the UI layer
 is inline SVG + CSS, and the room behind it is painted key art

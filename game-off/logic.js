@@ -291,9 +291,9 @@ function auditSet(cards, day, dayIndex, excludeCard, rng = Math.random) {
     cases.forEach((c) => { const st = (c.card.tags || {}).setting || "indoor"; counts[st] = (counts[st] || 0) + 1; });
     let choosable = passSlots.filter((i) => counts[(cases[i].card.tags || {}).setting || "indoor"] >= 3);
     if (dayIndex === 2) {
-      // The third night is deliberately the story-contradiction night: seat
-      // the machine in a minority-setting story when possible so two opposite-
-      // setting people can carry the route it falsely wears.
+      // The third night is deliberately the negative-space story night: seat
+      // the machine in a minority-setting story when possible so opposite-
+      // setting people can carry the plausible line it falsely wears.
       const minCount = Math.min(...passSlots.map((i) => counts[(cases[i].card.tags || {}).setting || "indoor"]));
       const minority = passSlots.filter((i) => counts[(cases[i].card.tags || {}).setting || "indoor"] === minCount && minCount <= 3);
       if (minority.length) choosable = minority;
@@ -741,19 +741,15 @@ function forgeJudge(tiers, proofOk, nightIdx) {
 
 // ---------- night postmarks: the tell system ----------
 /* Every human oddity has an excuse written on the paper; the machine's
- * doesn't. The tell CLASS shifts each night:
- *   d0 ODD           two impossible fields, neutral note
- *   d1 UNEXCUSED     one odd field, neutral note — a person carries the
- *                    same oddity WITH its excuse written on the paper
- *   d2 CONTRADICTION clean-looking postmark that contradicts the story
- *                    (an outdoor gate on an indoor filing, or a receipt
- *                    stamped before the filing existed)
- *   d3 REPEAT        clean postmark — but its latency is a number it
- *                    already filed (open its file)
- *   d4 ANY           one of the above, seeded — note may be a mismatched
- *                    excuse as a trap
+ * contradiction doesn't. The real five-paper week escalates by night:
+ *   d0 LEDGER         a clear route copy teaches cross-paper comparison
+ *   d1 NOTES          route decoys make clerk notes load-bearing
+ *   d2 NEGATIVE SPACE the routes agree; the story contradicts the origin
+ *   d3 FILE           the route break repeats a number in the machine's file
+ *   d4 FORGERY        routes, notes, repetition and forged express language
  * Humans NEVER carry valid grounds; the machine carries exactly its
- * tells. All deterministic from the rng passed in. */
+ * evidence. All deterministic from the rng passed in. The simpler generator
+ * below remains for the two-paper cold open and narrow fallback deals. */
 const TEL_KEYS = ["latency", "origin", "hops", "receipt"];
 const TEL_LABELS = { latency: "TRAVEL TIME", origin: "SENT FROM", hops: "STOPS", receipt: "ARRIVED" };
 const NEUTRAL_NOTES = [
@@ -770,7 +766,7 @@ const EXCUSE_NOTES = {
 const NIGHT_MEMO = [
   "Same exact line: more stops take longer. Some trips can testify against each other.",
   "People are odd too — even a broken-looking route can be lawful if the clerk's note truly explains it. The machine's mistake is the one no note can explain.",
-  "Tonight it looks ordinary alone. Check the rows against each other — and against the story.",
+  "Tonight, a clear route is not a cleared filing.",
   "It has run out of new numbers. Check tonight's rows, then check its file. (F)",
   "Last night. Every trick, once more: notes, routes, stories, repetitions.",
 ];
@@ -955,7 +951,7 @@ function dealSimplePostmarks(cases, d, machineFile, rng = Math.random) {
       : `rcvd ${fmtMin(filedMin)} · no delay`;
   const setting = (i) => (cases[i].card.tags || {}).setting || "indoor";
 
-  // the night's class, by the design's table
+  // the simple orientation/fallback night's class
   const excusedWanted = [0, 1, 1, 1, 2][d] || 0;
   const humanIdx = cases.map((c, i) => i).filter((i) => !cases[i].bot);
   const excused = new Map();
@@ -1113,6 +1109,160 @@ function explainEvidence(ev, sub, subs, machineFile) {
   return explainGround(k, sub.card, sub.filedMin, sub.tel, sub.note, machineFile || []);
 }
 
+/* Night three: the negative-space night. The route web is deliberately
+ * consistent once the clerk's notes are read. The machine does not break the
+ * route law at all; it wears a plausible line whose origin kind contradicts
+ * the story it is telling. A genuine express human supplies the false scent:
+ * ignore the note and the tray seems to have a route suspect; read it and the
+ * routes clear themselves, leaving the paper-versus-story contradiction. */
+function dealStoryNegativePostmarks(cases, d, machineFile, rng = Math.random) {
+  const mf = machineFile || [];
+  const botI = cases.findIndex((c) => c.bot);
+  if (botI < 0) return dealSimplePostmarks(cases, d, machineFile, rng);
+  const setting = (i) => (cases[i].card.tags || {}).setting || "indoor";
+  const humanIdx = cases.map((c, i) => i).filter((i) => i !== botI);
+  const subs = cases.map(() => ({ filedMin: 40 + ri(rng, 500) }));
+  const origins = cases.map(() => null);
+  const stops = cases.map(() => null);
+  const minutes = cases.map(() => null);
+  const notes = cases.map(() => pick(rng, NEUTRAL_NOTES));
+
+  const usedMinutes = new Set();
+  const fileMinutes = new Set(mf.map((e) => e.tel && latencyMs(e.tel.latency)).filter((v) => v !== null));
+  const drawMinutes = (lo, hi) => {
+    lo = Math.max(1, Math.floor(lo)); hi = Math.min(500, Math.floor(hi));
+    let v = lo + ri(rng, Math.max(1, hi - lo + 1)), guard = 0;
+    while ((usedMinutes.has(v) || fileMinutes.has(v)) && guard++ < 160) v = lo + ri(rng, Math.max(1, hi - lo + 1));
+    if (usedMinutes.has(v) || fileMinutes.has(v)) {
+      for (let x = lo; x <= hi && (usedMinutes.has(v) || fileMinutes.has(v)); x++)
+        if (!usedMinutes.has(x) && !fileMinutes.has(x)) v = x;
+      for (let x = 1; x <= 500 && (usedMinutes.has(v) || fileMinutes.has(v)); x++)
+        if (!usedMinutes.has(x) && !fileMinutes.has(x)) v = x;
+    }
+    usedMinutes.add(v);
+    return v;
+  };
+
+  const lineFor = (kind, n) => kind === "indoor" ? `EXT GATE ${n}` : `STREET BOX ${n}`;
+  const usedOrigins = new Set();
+  const claimLine = (kind) => {
+    let v = lineFor(kind, 1 + ri(rng, 6)), guard = 0;
+    while (usedOrigins.has(v) && guard++ < 60) v = lineFor(kind, 1 + ri(rng, 6));
+    usedOrigins.add(v);
+    return v;
+  };
+  const assignExpressTriple = (slow1, slow2, fast, kind) => {
+    const line = claimLine(kind);
+    origins[slow1] = line; origins[slow2] = line; origins[fast] = line;
+    stops[slow1] = 2;
+    minutes[slow1] = drawMinutes(180, 230);
+    stops[slow2] = 3 + ri(rng, 2);
+    minutes[slow2] = drawMinutes(minutes[slow1] + 25, minutes[slow1] + 85);
+    stops[fast] = Math.min(5, stops[slow2] + 1);
+    minutes[fast] = drawMinutes(18, 48);
+    notes[fast] = EXCUSE_NOTES.latency;
+  };
+  const makeMachineConsistentWith = (partner) => {
+    stops[partner] = 3 + ri(rng, 2);
+    minutes[partner] = drawMinutes(200, 285);
+    stops[botI] = 1 + ri(rng, stops[partner] - 1);
+    minutes[botI] = drawMinutes(115, minutes[partner] - 25);
+  };
+
+  const botSetting = setting(botI);
+  const opposite = shuffle(rng, humanIdx.filter((i) => setting(i) !== botSetting));
+  const assigned = new Set([botI]);
+
+  if (opposite.length >= 2) {
+    // Best shape: the machine hides inside the very line that carries the
+    // false route scent. The slow human and machine agree; the over-stopped
+    // express human appears to contradict both until the note is read.
+    const anchor = opposite[0], fast = opposite[1];
+    const line = claimLine(setting(anchor));
+    origins[anchor] = line; origins[fast] = line; origins[botI] = line;
+    stops[anchor] = 2 + ri(rng, 2);
+    minutes[anchor] = drawMinutes(200, 285);
+    stops[fast] = Math.min(5, stops[anchor] + 1 + ri(rng, 2));
+    minutes[fast] = drawMinutes(18, 48);
+    notes[fast] = EXCUSE_NOTES.latency;
+    stops[botI] = 1 + ri(rng, stops[anchor] - 1);
+    minutes[botI] = drawMinutes(115, minutes[anchor] - 25);
+    assigned.add(anchor); assigned.add(fast);
+  } else if (opposite.length === 1) {
+    // One opposite-setting person can still carry the machine's line. The
+    // remaining humans necessarily share the machine's story setting, so two
+    // of them become the separate express false scent.
+    const partner = opposite[0];
+    const line = claimLine(setting(partner));
+    origins[partner] = line; origins[botI] = line;
+    makeMachineConsistentWith(partner);
+    assigned.add(partner);
+    const rest = shuffle(rng, humanIdx.filter((i) => i !== partner));
+    if (rest.length >= 3) {
+      assignExpressTriple(rest[0], rest[1], rest[2], setting(rest[0]));
+      assigned.add(rest[0]); assigned.add(rest[1]); assigned.add(rest[2]);
+    }
+  } else {
+    // Rare card-pool edge: every human wears the machine's own setting, so no
+    // human line can contradict its story. It files alone from the wrong kind
+    // of origin while the humans still provide the express route scent.
+    const contraKind = botSetting === "indoor" ? "outdoor" : "indoor";
+    origins[botI] = claimLine(contraKind);
+    const rest = shuffle(rng, humanIdx);
+    assignExpressTriple(rest[0], rest[1], rest[2], setting(rest[0]));
+    assigned.add(rest[0]); assigned.add(rest[1]); assigned.add(rest[2]);
+  }
+
+  // The remaining people are texture with a purpose: when two share a setting
+  // they share one consistent line, so the tray still rewards grouping without
+  // producing a second accusation. Singleton rows keep unique origins.
+  const leftover = shuffle(rng, humanIdx.filter((i) => !assigned.has(i)));
+  if (leftover.length >= 2 && setting(leftover[0]) === setting(leftover[1])) {
+    const [a, b] = leftover;
+    const line = claimLine(setting(a));
+    origins[a] = line; origins[b] = line;
+    stops[a] = 2 + ri(rng, 2);
+    stops[b] = Math.min(5, stops[a] + 1 + ri(rng, 2));
+    minutes[a] = drawMinutes(145, 235);
+    minutes[b] = drawMinutes(minutes[a] + 25, Math.min(500, minutes[a] + 95));
+    assigned.add(a); assigned.add(b);
+  }
+
+  cases.forEach((_, i) => {
+    if (!origins[i]) origins[i] = claimLine(setting(i));
+    if (stops[i] === null) stops[i] = 1 + ri(rng, 5);
+    if (minutes[i] === null) minutes[i] = drawMinutes(115, 430);
+  });
+
+  const receiptFor = (filed, mins) => {
+    let extra = ri(rng, 11);
+    let suffix = "";
+    if (rng() < 0.35) {
+      if (rng() < 0.5) suffix = " · resent ×2";
+      else { suffix = " · queued"; extra += 15 + ri(rng, 45); }
+    }
+    return `rcvd ${fmtMin(filed + mins + extra)}${suffix}`;
+  };
+
+  cases.forEach((c, i) => {
+    const tel = {
+      latency: `${minutes[i]}ms`,
+      origin: origins[i],
+      hops: `${stops[i]}`,
+      receipt: receiptFor(subs[i].filedMin, minutes[i]),
+      tells: [],
+      note: notes[i],
+    };
+    subs[i].tel = tel;
+    subs[i].note = notes[i];
+  });
+
+  const evSubs = subs.map((s, i) => ({ ...s, card: cases[i].card }));
+  attachEvidence(evSubs, mf);
+  evSubs.forEach((es, i) => { subs[i].tel = es.tel; });
+  return subs;
+}
+
 /* The real five-filing docket. Humans may be odd only where the note says
  * why; the machine is plausible in isolation and contradicts the tray. */
 function dealRelationalPostmarks(cases, d, machineFile, rng = Math.random) {
@@ -1132,12 +1282,7 @@ function dealRelationalPostmarks(cases, d, machineFile, rng = Math.random) {
       if (setting(humanIdx[a]) === setting(humanIdx[b])) pairs.push([humanIdx[a], humanIdx[b]]);
   if (!pairs.length) return dealSimplePostmarks(cases, d, machineFile, rng);
   const preferred = pairs.filter((pr) => pr.every((i) => setting(i) === setting(botI)));
-  const opposite = pairs.filter((pr) => pr.every((i) => setting(i) !== setting(botI)));
-  // Night three is the story-reconciliation night: when the card pool allows,
-  // the machine hides in a plausible human route whose origin kind contradicts
-  // the story it is wearing. The route proof remains; the story is a second
-  // witness rather than a replacement for it.
-  const partnerPool = d === 2 && opposite.length ? opposite : (preferred.length ? preferred : pairs);
+  const partnerPool = preferred.length ? preferred : pairs;
   const partners = pick(rng, partnerPool);
   const [p1, p2] = partners;
   const partnerSetting = setting(p1);
@@ -1342,10 +1487,6 @@ function dealRelationalPostmarks(cases, d, machineFile, rng = Math.random) {
     if (!isBot && excused.has(i) && excused.get(i) === "receipt")
       tel.receipt = `rcvd ${fmtMin(subs[i].filedMin)} · no delay`;
     if (isBot) {
-      // Night three always has a second witness. When the route's origin kind
-      // cannot contradict the worn story, the machine's causal impossibility
-      // returns instead; the route proof remains the central read either way.
-      if (d === 2 && partnerSetting === setting(botI)) tel.receipt = `rcvd ${fmtMin(subs[i].filedMin - 1 - ri(rng, 9))}`;
       // Night five: the machine has learned the clerk's vocabulary and may
       // forge the express excuse. Its trip is never genuinely express-fast, so
       // the words are camouflage rather than an answer to the route law.
@@ -1366,9 +1507,11 @@ function dealRelationalPostmarks(cases, d, machineFile, rng = Math.random) {
 }
 
 function dealPostmarks(cases, d, machineFile, rng = Math.random) {
-  // cold open's two-paper orientation keeps the simpler deal; every real
-  // five-paper night uses the relational route web
+  // cold open's two-paper orientation keeps the simpler deal. Night three is
+  // the negative-space story night; the other real nights use the relational
+  // route web.
   if (!cases || cases.length !== 5) return dealSimplePostmarks(cases, d, machineFile, rng);
+  if (d === 2) return dealStoryNegativePostmarks(cases, d, machineFile, rng);
   return dealRelationalPostmarks(cases, d, machineFile, rng);
 }
 

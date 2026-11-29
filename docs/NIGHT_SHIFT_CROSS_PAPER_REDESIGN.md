@@ -1,6 +1,6 @@
 # NIGHT SHIFT — Cross-Paper Deduction Redesign
 
-Status: **in progress**  
+Status: **negative-space iteration complete — packaged locally, not yet published**
 Started: 2026-11-28  
 Goal: replace isolated anomaly-scanning with a ledger-driven deduction game worthy of the Game Off deadline.
 
@@ -137,9 +137,11 @@ Teaches:
 - odd but explained = human
 - locally normal but relationally impossible = machine
 
-### Night three — evidence reconciliation
+### Night three — the negative-space night
 
-Story contradiction or causality evidence may converge with route evidence. Either can catch, but linked relational evidence pays the comparison bonus.
+The route web is intentionally consistent once the clerk's notes are read. A genuine express human provides a false route scent; reading the note clears it. With every route back in order, the player must leave the ledger rows and reconcile the paper against the story: the machine's only chargeable evidence is a wrong-kind origin.
+
+This makes a consistent route web function as evidence. Route-only reading necessarily fails the night.
 
 ### Night four — the machine's file matters
 
@@ -147,7 +149,7 @@ Machine repeats an exact travel time from a previous night. Tonight's ledger and
 
 ### Night five — close forgery
 
-Two excused humans, possible mismatched excuse, relational contradiction, and optionally a machine-file repeat.
+Two excused humans, relational contradiction, repetition pressure, and a machine that may forge the express vocabulary on a trip that is not genuinely express-fast.
 
 ---
 
@@ -175,13 +177,13 @@ Gate:
 
 - exactly one chargeable machine per night across 2,000 seeds × 5 nights
 - no unexcused human evidence
-- relational evidence always has a corroborating row
+- relational evidence always has a corroborating row on route nights; night three instead proves a consistent route web plus exactly one story/origin charge
 - comparative reader catches 5/5
 - single-card scanner fails relational nights
 
 ### Phase 2 — ledger and navigation
 
-Status: **complete in first implementation; visual/mobile verification still open**
+Status: **complete**
 
 Files:
 
@@ -206,7 +208,7 @@ Gate:
 
 ### Phase 3 — evidence linking
 
-Status: **complete in first implementation; regression suite still being extended**
+Status: **complete**
 
 Files:
 
@@ -277,21 +279,61 @@ Gate:
 - anonymous public page boots the new build
 - hosted `game.js` contains the relational deduction implementation
 
+### Phase 6 — the negative-space night
+
+Status: **complete — packaged locally, not yet published**
+
+Files:
+
+- `game-off/logic.js`
+- `game-off/game.js`
+- `game-off/index.html`
+- `game-off/test-deduction.mjs`
+- `game-off/test-week.mjs`
+- `game-off/test-overtime.mjs`
+- `game-off/README.md`
+- `docs/PLAYTEST.md`
+- `docs/ITCH_PAGE.md`
+
+Deliver:
+
+- night-three consistent route web with a genuine express false scent
+- exactly one chargeable night-three ground: machine origin versus story setting
+- no corroboration prompt for the story-only catch
+- poetic memo plus delayed explicit nudge and handbook rule
+- negative-space proof line in the night summary
+- correct HUMAN verdicts explain when a note truly fits the numbers
+- desk-dream echo protection so overtime cannot mutate a card into the wrong setting after evidence generation
+- solver, DOM, overtime, browser, mobile, and packaged-build verification
+
+Gate:
+
+- route-only reader misses every night-three machine while solving the four route nights
+- reconciling reader remains perfect
+- note-blind reading of night three points at the express human, not the machine
+- full packaging script green and fresh zip within budget
+
 ---
 
 ## Solver/bot targets
 
-### Perfect comparative reader
+### Perfect reconciling reader
 
-Uses route laws, notes, machine file, and story consistency.
+Uses route laws, notes, story consistency, and the machine file.
 
 Target: catches 5/5 across 2,000 seeds with zero strikes.
 
-### Single-card scanner
+### Route-only reader
 
-Checks only isolated absolute values and excuses.
+Uses the same-line route law but never reconciles the story.
 
-Target: fails relational nights reliably enough to prove the redesign is not a lookup table.
+Target: solves the four route nights and misses every night-three machine.
+
+### Isolated absolute-value scanner
+
+Checks only impossible local values and excuses — no route comparison, story reconciliation, or machine-file repetition.
+
+Target: never catches a machine in the relational week.
 
 ### Random and always-HUMAN bots
 
@@ -353,3 +395,4 @@ Target: lose consistently.
 - 2026-11-28 — public smoke passed: `https://papajams.itch.io/night-shift` is published, Run game appears, hosted iframe boots to the NIGHT SHIFT title/Clock in screen, and hosted `game.js` contains `docketLedger` + `route-copy` implementation.
 - 2026-11-28 — playtest-driven hardening round: fixed the premature WRONG verdict and P.S. reveal during the link step; corroborator choice is now recorded and named in the catch explanation. Express route decoys now create real violations that are lawful only when the over-stopped fast row carries a genuinely fast express note; note-blind route solving fails every express-decoy night in deterministic tests. Night three always carries a second witness (story contradiction when the card pool allows, causal receipt otherwise); night five sometimes forges the express vocabulary on a non-express trip. One-stop ordinary trips are legal. Linked catches draw an evidence thread and the night summary states the route proof. `test-deduction` ALL PASS: 2000 seeds × 5 nights, 2632 express decoys, note-blind solves 0, 1101/2000 night-five forged express notes. `test-night`: 51 checks.
 - 2026-11-28 — hardening build packaged and uploaded. Full gate green: logic/deduction ALL PASS, cold-open 93 checks, night 52 checks, week 138 checks, finale 112 checks, overtime 23 checks. Zip: 8,549,621 bytes under the 12 MB budget. itch upload `20910627` is browser-enabled; public page copy now explains genuine express exceptions, forged notes, evidence thread, and summary proof. Hosted `game.js` verified to contain `ledger-thread`, `sum-proof`, and `route-copy`; direct embed boots to Clock in.
+- 2026-11-28 — negative-space night implemented and verified. Night three now deals a route web that is consistent once the genuine express human is cleared; the machine still hides inside a human line but carries exactly one charge, a wrong-kind origin against its story. Deterministic proof over 2000 seeds × 5 nights: reconciling reader 2000/2000 perfect weeks; night-three route web consistent 2000/2000; story-only evidence 2000/2000; express scent 2000/2000; machine shares a line 2000/2000; note-blind reading accuses the express human 2000/2000; route-only reader catches 8000/10000 and misses night three 2000/2000; scanner misses 10000/10000 machines. Full gate green: logic/deduction ALL PASS, cold-open 93, night 54, week 142, finale 112, overtime 35. Browser verification on the packaged build: real clock-in path boots cleanly, the express HUMAN verdict says the note truly explains it, the origin catch needs no corroboration prompt, the summary reads “The rows agreed; the story did not,” desktop and 390px layouts have no horizontal overflow. Zip: `dist/night-shift-itch.zip`, 8,551,136 bytes. Not yet uploaded to itch.

@@ -439,7 +439,7 @@ const INSTR = {
   day1: "What do ARIA's approvals share that her rejections lack? SHIFT narrows the desk to one column.",
   dayLiar: "Deduce ARIA's secret rule. SHIFT cycles the column. ⚠ One ruling below is a clerical error — tap it for +100.",
   verdict: "The rule is unsealed. Here's how your card did.",
-  night: "Five papers, one is a machine’s. Compare the docket rows. Circle the line that cannot stand beside the others, stamp SUS, then cite the filing it contradicts.",
+  night: "Five papers, one is a machine’s. Reconcile the docket rows, the notes, and the story. Circle the line that gives it away, then stamp SUS.",
   coldCatch: "Tap what's wrong. Then stamp SUS.",
   finale: "Its last filing. Cut it — or let it belong.",
   forge: "The proof is filed. Now forge its trip — 1–4 patch a line, Enter transmits. Unspent cover banks overnight.",
@@ -1865,6 +1865,11 @@ function deskDream() {
     : slots[Math.floor(stream("echoSlot")() * slots.length)];
   const card = cardById(pick.id);
   if (!card) return;
+  // Night evidence is generated against the card's setting. An echo may wear
+  // your old argument only when that argument belongs to the same kind of
+  // place; otherwise a human could inherit a story contradiction, or the
+  // night-three machine could lose the one it was dealt.
+  if (((card.tags || {}).setting || "indoor") !== ((slot.s.card.tags || {}).setting || "indoor")) return;
   slot.s.card = card;
   slot.s.truth = LOGIC.passes(card, slot.s.rule);
   slot.s.echoDay = pick.day + 1;
@@ -2647,8 +2652,13 @@ function renderCase() {
           : `✗ ${explainEvidence(sub, firstEvidence(sub))} · STRIKE`;
       }
     } else {
+      const excusedKey = sub.correct
+        ? TEL_KEYS.find((k) => sub.note === EXCUSE_NOTES[k] && LOGIC.oddField(k, sub.tel, sub.filedMin))
+        : null;
       reason = sub.correct
-        ? `+${sub.earned} pts${contested ? " · double pay" : ""}`
+        ? excusedKey
+          ? `✔ ${TEL_LABEL[excusedKey]} ${say(excusedKey, sub.tel, sub.filedMin)} — the note truly explains it · +${sub.earned} pts${contested ? " · double pay" : ""}`
+          : `+${sub.earned} pts${contested ? " · double pay" : ""}`
         : sub.flagKey
           ? (sub.note === EXCUSE_NOTES[sub.flagKey] && LOGIC.oddField(sub.flagKey, sub.tel, sub.filedMin)
               ? `✗ ${TEL_LABEL[sub.flagKey]} ${say(sub.flagKey, sub.tel, sub.filedMin)} — the note explains it. A person.${struck(sub)}`
@@ -2766,7 +2776,7 @@ function renderCase() {
    it, night one still shows it, then it lives in the handbook only */
 function armNudge() {
   clearTimeout(nudgeTimer);
-  if (G.coldOpen || G.day !== 0 || G.mode !== "week") return;
+  if (G.coldOpen || G.mode !== "week" || ![0, 2].includes(G.day)) return;
   const sub = G.auditSubs[G.auditIdx];
   if (!sub || sub.pick || sub.armed || sub.nudged) return;
   nudgeTimer = setTimeout(() => {
@@ -2774,7 +2784,9 @@ function armNudge() {
     if (s === sub && !s.pick && !s.armed && !G.tourLock) {
       s.nudged = true;
       const h = $("auditHint");
-      if (h) h.textContent = `Find rows sent from the same line. More stops should take longer — tap the trip that breaks it.`;
+      if (h) h.textContent = G.day === 0
+        ? `Find rows sent from the same line. More stops should take longer — tap the trip that breaks it.`
+        : `Clear the explained express trip first. If every route then agrees, read SENT FROM against the story.`;
     }
   }, NUDGE_MS);
 }
@@ -3151,7 +3163,9 @@ function paintAuditSummary() {
   const catchEv = botSub && botSub.pick === "SUS" && botSub.correct ? evidenceForKey(botSub, botSub.flagKey) : null;
   const proof = catchEv && isRouteEvidence(catchEv)
     ? `<p class="sum-proof">proof — ${explainEvidence(botSub, catchEv)}. Without ${botSub.filer}, that line is back in order.</p>`
-    : "";
+    : catchEv && catchEv.type === "story-contradiction"
+      ? `<p class="sum-proof">proof — ${explainEvidence(botSub, catchEv)}. The rows agreed; the story did not.</p>`
+      : "";
   const tiles = G.auditSubs.map((x) => {
     const unmask = x.bot && !!x.pick;
     const walked = x.bot && x.pick === "HUMAN";
