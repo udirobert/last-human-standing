@@ -207,6 +207,39 @@ function runFfmpeg(args) {
   return r.status === 0;
 }
 
+function measureAudioOutput(path) {
+  if (jobMediaExt(path) !== "mp3") return null;
+  const probe = spawnSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "default=nw=1:nk=1", path], { encoding: "utf8", timeout: 10000 });
+  const loud = spawnSync("ffmpeg", ["-hide_banner", "-nostats", "-i", path, "-af", "ebur128=peak=true", "-f", "null", "-"], { encoding: "utf8", timeout: 20000 });
+  const silence = spawnSync("ffmpeg", ["-hide_banner", "-nostats", "-i", path, "-af", "silencedetect=noise=-45dB:d=0.15", "-f", "null", "-"], { encoding: "utf8", timeout: 20000 });
+  const duration = Number.parseFloat((probe.stdout || "").trim());
+  const loudText = loud.stderr || "";
+  const loudSummary = loudText.slice(Math.max(0, loudText.lastIndexOf("Summary:")));
+  const integrated = Number.parseFloat((loudSummary.match(/Integrated loudness:\s+I:\s+(-?[0-9.]+)\s+LUFS/) || [])[1]);
+  const truePeak = Number.parseFloat((loudSummary.match(/True peak:\s+Peak:\s+(-?[0-9.]+)\s+dBFS/) || [])[1]);
+  const silenceText = silence.stderr || "";
+  const starts = [...silenceText.matchAll(/silence_start:\s+([0-9.]+)/g)].map((m) => Number(m[1]));
+  const ends = [...silenceText.matchAll(/silence_end:\s+([0-9.]+)/g)].map((m) => Number(m[1]));
+  const leadingSilence = starts[0] === 0 && ends.length ? ends[0] : 0;
+  const lastEnd = ends.length ? ends[ends.length - 1] : null;
+  const lastStart = starts.length ? starts[starts.length - 1] : null;
+  const trailingSilence = Number.isFinite(duration) && lastEnd != null && duration - lastEnd < 0.04 && lastStart != null
+    ? Math.max(0, duration - lastStart)
+    : 0;
+  return {
+    durationSec: Number.isFinite(duration) ? Number(duration.toFixed(3)) : null,
+    integratedLufs: Number.isFinite(integrated) ? integrated : null,
+    truePeakDbfs: Number.isFinite(truePeak) ? truePeak : null,
+    leadingSilenceSec: Number(leadingSilence.toFixed(3)),
+    trailingSilenceSec: Number(trailingSilence.toFixed(3)),
+    measurementNote: "agent measurement only; no human has listened",
+  };
+}
+
+function jobMediaExt(path) {
+  return extname(path).replace(/^\./, "").toLowerCase();
+}
+
 function optimizeOutput(job, rawPath, rawBytes) {
   const dir = dirname(rawPath);
   const optDir = resolve(dir, "..", "optimized");
@@ -342,6 +375,7 @@ async function recover(client, args) {
     capEstimateUsd: found.estimateUsd,
     license: found.license,
     qa: found.qa || [],
+    inputTemplateHash: found.inputTemplateHash || null,
   };
   const result = await client.queue.result(job.endpoint, { requestId: args.resume });
   return { job, requestId: args.resume, result: result.data || result, recovered: true };
@@ -393,6 +427,7 @@ async function saveOutput(job, requestId, result, extra = {}) {
     optimizedBytes: optimizedPath && existsSync(optimizedPath) ? statSync(optimizedPath).size : null,
     license: job.license,
     qa: job.qa,
+    audioMeasurements: job.media === "audio" && optimizedPath ? measureAudioOutput(optimizedPath) : null,
     reviewStatus: "pending-human-review",
     ...extra,
   };
@@ -439,7 +474,7 @@ async function main() {
     if (!key) throw new Error("FAL_KEY not found in environment, .env.local, or .env");
     const client = createFalClient({ credentials: key });
     const r = await recover(client, args);
-    await saveOutput(r.job, r.requestId, r.result, { recovered: true });
+    await saveOutput(r.job, r.requestId, r.result, { recovered: true, inputTemplateHash: r.job.inputTemplateHash || null });
     return;
   }
 
@@ -554,7 +589,7 @@ async function main() {
       console.log(`  recovering existing ${job.jobId}: ${existing.entry.requestId}; not buying it again`);
       const status = await client.queue.status(job.endpoint, { requestId: existing.entry.requestId, logs: true });
       const { requestId, result } = await waitForRequest(client, job, existing.entry.requestId, status, args, planEntry);
-      await saveOutput(job, requestId, result, { recovered: true });
+      await saveOutput(job, requestId, result, { recovered: true, inputTemplateHash });
       continue;
     }
 
@@ -563,7 +598,7 @@ async function main() {
     const materialized = await materializeReferences(client, job);
     const input = applyReferences(inputBase, materialized);
     const { requestId, result } = await submitAndWait(client, job, input, args, planEntry);
-    await saveOutput(job, requestId, result);
+    await saveOutput(job, requestId, result, { inputTemplateHash });
   }
 }
 

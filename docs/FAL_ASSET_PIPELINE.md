@@ -174,4 +174,4 @@ Recovery downloads the existing provider result; it does not buy the job again a
 
 ## Current status
 
-Pipeline implemented and locally validated. **No paid generation, upload, pricing lookup with a key, or vision QA has been run yet.** The next blocker is explicit owner authorization to use the existing local `FAL_KEY` or installation of a new narrowly scoped key.
+Pipeline implemented and locally validated. The first cheap route probe has been generated: `sfx/paper-draw-take1`, fal request `01a22534-f28c-7cf2-9743-81109f17c8b3`, ledger-estimated cost **$0.0024**. It is downloaded, hashed, loudness-normalized, and **pending human listening/review**. No portrait, video, batch generation, or paid vision QA has run yet.
