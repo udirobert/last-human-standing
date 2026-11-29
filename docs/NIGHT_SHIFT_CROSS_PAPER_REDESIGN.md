@@ -1,6 +1,6 @@
 # NIGHT SHIFT — Cross-Paper Deduction Redesign
 
-Status: **negative-space iteration complete — packaged locally, not yet published**
+Status: **deduction-ladder implementation complete; verified and packaged**
 Started: 2026-11-28  
 Goal: replace isolated anomaly-scanning with a ledger-driven deduction game worthy of the Game Off deadline.
 
@@ -30,7 +30,7 @@ Human postmarks obey these laws unless the clerk's note explains an oddity:
 
 1. Nothing arrives before it is sent.
 2. A filing does not come from inside this office unless the note says it was handed in at the front desk.
-3. Very fast trips need the express note.
+3. Very fast trips need a valid express note. Express filings do not queue; a queued receipt voids the note.
 4. Direct trips need the direct-line note.
 5. The origin kind must match the story — indoor line indoors, street mailbox outdoors.
 6. On the same exact line, more stops take longer.
@@ -85,7 +85,7 @@ Relational evidence uses the new flow:
 4. the player clicks the corroborating row in the ledger;
 5. correct accused paper + correct field + correct linked filing catches.
 
-Wrong linked row is a hunch and follows the existing strike rules.
+The citation is selective: a row that merely shares the line is not proof. The corroborating filing must itself participate in the ordering contradiction. A genuine same-line express row is lawful once its note is read and is therefore a wrong citation — citing it is a hunch and follows the existing strike rules.
 
 Scoring:
 
@@ -143,13 +143,13 @@ The route web is intentionally consistent once the clerk's notes are read. A gen
 
 This makes a consistent route web function as evidence. Route-only reading necessarily fails the night.
 
-### Night four — the machine's file matters
+### Night four — the file-only negative-space night
 
-Machine repeats an exact travel time from a previous night. Tonight's ledger and the machine file must be used together.
+The route web is consistent once the clerk's notes are read, and the machine's origin fits its story. A genuine express human again supplies a false route scent. Once the rows are cleared, the only testimony is temporal: tonight's machine exactly repeats a travel time already in its own file. The file is visible but never opens itself; the player must choose it after the ledger stops accusing anyone.
 
-### Night five — close forgery
+### Night five — necessary forged express
 
-Two excused humans, relational contradiction, repetition pressure, and a machine that may forge the express vocabulary on a trip that is not genuinely express-fast.
+The machine files an over-stopped fast-looking route and carries the express vocabulary. Accepting the note would clear the route. But the receipt says the filing was queued — and express filings do not queue. The forged excuse is therefore the necessary hinge: invalidate it, the route contradiction reappears, and the ordinary same-line witnesses (not the lawful express shadow) corroborate the catch.
 
 ---
 
@@ -313,6 +313,50 @@ Gate:
 - note-blind reading of night three points at the express human, not the machine
 - full packaging script green and fresh zip within budget
 
+### Phase 7 — the full deduction ladder
+
+Status: **complete**
+
+Files:
+
+- `game-off/logic.js`
+- `game-off/game.js`
+- `game-off/index.html`
+- `game-off/test-deduction.mjs`
+- `game-off/test-night.mjs`
+- `game-off/test-week.mjs`
+- `game-off/README.md`
+- `docs/PLAYTEST.md`
+- `docs/ITCH_PAGE.md`
+
+Deliver:
+
+- exact weekly evidence signatures:
+  1. night one route-copy only;
+  2. night two route copy/inversion with notes;
+  3. night three story-contradiction only;
+  4. night four machine-file repetition only;
+  5. night five forged queued-express route inversion.
+- audit-card selection that preserves the machine's passing-card invariant while guaranteeing enough same-setting stories for clean route clusters (the hidden legacy pass count may stretch from 2–3 to 4 on simple generated overtime rules; it is not night evidence);
+- no unintended story-contradiction evidence outside night three;
+- night-four consistent route web, genuine express false scent, story-clean machine, and exactly one repeated file latency;
+- the machine file visible but never self-opening, so choosing it is part of the deduction;
+- selective corroboration on nights two and five: a same-line genuine-express human is present, looks citable, but is lawfully cleared by its note and is therefore a wrong citation;
+- night-five forged express that is genuinely fast enough to trust until the queued receipt voids it;
+- receipt as a valid accusation entry into the relational catch;
+- player-facing copy that says an excuse must fit the whole postmark and that express filings do not queue;
+- deterministic solver tiers for route-only, note-trusting, file-blind, and reconciling readers.
+
+Gate:
+
+- reconciling reader perfect weeks across 2,000 seeds × 5 nights;
+- route-only reader misses every night-three and night-four machine;
+- file-blind reader misses every night-four machine;
+- note-trusting reader misses every night-five machine;
+- selective false witness exists and is valid on every night two and night five;
+- zero humans ever carry the queued-express combination;
+- full packaging script green and fresh zip within budget.
+
 ---
 
 ## Solver/bot targets
@@ -325,9 +369,21 @@ Target: catches 5/5 across 2,000 seeds with zero strikes.
 
 ### Route-only reader
 
-Uses the same-line route law but never reconciles the story.
+Uses the same-line route law but never reconciles the story or the machine file.
 
-Target: solves the four route nights and misses every night-three machine.
+Target: solves the route nights and misses every night-three and night-four machine.
+
+### Note-trusting reader
+
+Accepts the express words without validating the receipt beneath them.
+
+Target: solves the earlier route nights and misses every night-five machine.
+
+### File-blind reader
+
+Reads routes, notes, and stories but never opens the machine file.
+
+Target: misses every night-four machine.
 
 ### Isolated absolute-value scanner
 
@@ -348,6 +404,7 @@ Target: lose consistently.
 - ledger status updates after HUMAN/SUS
 - relational accusation asks for a linked filing
 - wrong link fails and strikes
+- a genuine same-line express witness is a wrong citation and explains why
 - correct link catches
 - catch rings both rows/cells
 - elimination still resolves the rest of the tray
@@ -382,6 +439,7 @@ Target: lose consistently.
 
 ## Progress log
 
+- 2026-11-29 — full deduction-ladder upgrade implemented, verified, and packaged. Night four is now a true file-only negative-space night: consistent route web, clean story, one genuine repeated file latency, and a file drawer that never opens itself. Night five is now necessary forgery: the machine is fast enough for its express note to look clearing, but its queued receipt voids the excuse and is itself chargeable evidence. Nights two and five now guarantee selective corroboration: a same-line genuine-express human looks citable but is lawfully cleared by its note, so only the exact corroborating rows complete the catch. Deterministic gate: 2,000 seeds × 5 nights; reconciling reader 2,000/2,000 perfect weeks; exact first-evidence signatures every night; night-four repeat-only evidence 2,000/2,000; night-five forged/fast/queued/receipt-keyed evidence 2,000/2,000; human queued-express 0; selective witnesses valid on every night two and five; route-only readers miss both negative-space nights; file-blind readers miss night four; note-trusting readers miss night five; 25 generated overtime weeks exact with selective witnesses 50/50. Full package gate green: cold-open 93, night 62, week 141, finale 112, overtime 34; zip 8,621,516 bytes. Browser verification on the packaged build: real clock-in path reached night one; injected night-four state kept the file closed until F, then the repeated-latency catch cleared four rows and the summary read “The rows agreed; the file did not.” Injected night-five state showed the queued forged receipt, a wrong citation of the genuine-express human cost a strike with the correct explanation, and a valid citation completed the linked catch with evidence rings/thread and no browser errors.
 - 2026-11-28 — tracker created; implementation starting with Phase 1.
 - 2026-11-28 — Phase 1 landed: minute/hour time fiction, relational route generator, structured evidence, route-suspect validators, comparative-reader and scanner proofs. `test-deduction`: ALL PASS over 2000 seeds × 5 nights; scanner has 0 perfect weeks and misses 6824/10000 machines.
 - 2026-11-28 — Phase 2 first implementation landed: five-row docket ledger, compact comparison rows, nonlinear row navigation, elimination across the whole tray, save schema bumped to v4. `test-night`: 44/44 PASS including nonlinear navigation.

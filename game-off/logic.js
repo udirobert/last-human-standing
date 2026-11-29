@@ -252,12 +252,65 @@ function auditSet(cards, day, dayIndex, excludeCard, rng = Math.random) {
 
   let amendAfter = null, cases;
   if (!day.amend) {
-    // original balance: 2–3 passers, near-miss per criterion where one exists
+    // Original balance: 2–3 passers, near-miss per criterion where one exists.
+    // The night deduction adds a stricter spatial constraint: outside the
+    // deliberate story night, the machine's passing card must belong to a
+    // setting with at least three cards in the five-card tray. Then two human
+    // corroborators can lawfully share its exact postmark line and a mismatched
+    // origin never leaks into nights whose signature is route, file, or forgery.
     const nPass = 2 + (rng() < 0.5 ? 1 : 0);
     const P = shuffle(rng, pool.filter((c) => passes(c, rule)));
-    const set = P.slice(0, Math.min(nPass, P.length));
-    set.forEach((c) => used.add(c.id));
     const F = pool.filter((c) => !passes(c, rule));
+    const settingOf = (c) => (c.tags || {}).setting || "indoor";
+    const totals = {};
+    pool.forEach((c) => { totals[settingOf(c)] = (totals[settingOf(c)] || 0) + 1; });
+    const targetNeed = dayIndex === 0 ? 3 : 4;
+    const passSettings = [...new Set(P.map(settingOf))].filter((st) => (totals[st] || 0) >= targetNeed);
+    const targetSetting = passSettings.length ? pick(rng, passSettings) : null;
+    const set = [];
+    if (targetSetting) {
+      const pTarget = shuffle(rng, P.filter((c) => settingOf(c) === targetSetting));
+      const pOther = shuffle(rng, P.filter((c) => settingOf(c) !== targetSetting));
+      // Prefer target-setting passers: each one is both a lawful machine seat
+      // and one of the three cards needed for a clean same-setting route web.
+      while (set.length < Math.min(nPass, P.length) && pTarget.length) {
+        const c = pTarget.shift(); set.push(c); used.add(c.id);
+      }
+      // On four-card nights the target cluster takes precedence over the old
+      // hidden pass/fail mix. Filling scarce seats with opposite-setting passers
+      // can make the cluster mathematically impossible, so they only round out
+      // the lighter three-card first night.
+      if (targetNeed === 3) {
+        while (set.length < Math.min(nPass, P.length) && pOther.length) {
+          const c = pOther.shift(); set.push(c); used.add(c.id);
+        }
+      }
+      const targetCount = () => set.filter((c) => settingOf(c) === targetSetting).length;
+      for (const c of shuffle(rng, F.filter((x) => !used.has(x.id) && settingOf(x) === targetSetting))) {
+        if (targetCount() >= targetNeed || set.length >= 5) break;
+        set.push(c); used.add(c.id);
+      }
+      // Single-criterion overtime rules can make every target-setting card a
+      // passer (all indoor cards pass an indoor-only rule, for instance). The
+      // postmark night still needs its same-setting cluster, so unused target
+      // passers may fill those seats. That can raise the hidden pass count from
+      // the legacy 2–3 to 4; the postmark evidence, not the old paper rule, is
+      // the night game's fairness surface.
+      for (const c of pTarget) {
+        if (targetCount() >= targetNeed || set.length >= 5) break;
+        if (!used.has(c.id)) { set.push(c); used.add(c.id); }
+      }
+      // Selective-corroboration nights need four same-setting cards, but a
+      // fifth contrasting story keeps the tray from becoming visually monotone.
+      // It sits on its own line later; it never becomes a corroborator.
+      if (targetNeed === 4 && targetCount() >= targetNeed && set.length < 5 &&
+          !set.some((c) => settingOf(c) !== targetSetting)) {
+        const opposite = shuffle(rng, F.filter((x) => !used.has(x.id) && settingOf(x) !== targetSetting));
+        if (opposite.length) { const c = opposite[0]; set.push(c); used.add(c.id); }
+      }
+    } else {
+      P.slice(0, Math.min(nPass, P.length)).forEach((c) => { set.push(c); used.add(c.id); });
+    }
     for (const crit of rule) {
       if (set.length >= 5) break;
       const c = F.find((x) => !used.has(x.id) && failKeys(x, rule).length === 1 && failKeys(x, rule)[0] === crit.key);
@@ -745,8 +798,8 @@ function forgeJudge(tiers, proofOk, nightIdx) {
  *   d0 LEDGER         a clear route copy teaches cross-paper comparison
  *   d1 NOTES          route decoys make clerk notes load-bearing
  *   d2 NEGATIVE SPACE the routes agree; the story contradicts the origin
- *   d3 FILE           the route break repeats a number in the machine's file
- *   d4 FORGERY        routes, notes, repetition and forged express language
+ *   d3 FILE           the routes agree; only the machine's file repeats
+ *   d4 FORGERY        a trusted express excuse is voided by its queued receipt
  * Humans NEVER carry valid grounds; the machine carries exactly its
  * evidence. All deterministic from the rng passed in. The simpler generator
  * below remains for the two-paper cold open and narrow fallback deals. */
@@ -767,8 +820,8 @@ const NIGHT_MEMO = [
   "Same exact line: more stops take longer. Some trips can testify against each other.",
   "People are odd too — even a broken-looking route can be lawful if the clerk's note truly explains it. The machine's mistake is the one no note can explain.",
   "Tonight, a clear route is not a cleared filing.",
-  "It has run out of new numbers. Check tonight's rows, then check its file. (F)",
-  "Last night. Every trick, once more: notes, routes, stories, repetitions.",
+  "The routes may agree tonight. When they do, open its file. Even machines run out of new numbers. (F)",
+  "Last night. It has learned the clerk's words. Read the whole postmark: express filings do not queue.",
 ];
 function fmtMin(mins) {
   const h = Math.floor(mins / 60), m = mins % 60;
@@ -781,6 +834,13 @@ function parseMin(str) {
 function latencyMs(v) {
   const m = /^([\d.]+)ms$/.exec(v || "");
   return m ? parseFloat(m[1]) : null;
+}
+function receiptQueued(tel) {
+  return /(?:^|\s·\s)queued\b/.test((tel && tel.receipt) || "");
+}
+function expressNoteValid(tel, note) {
+  const ms = latencyMs(tel && tel.latency);
+  return note === EXCUSE_NOTES.latency && ms !== null && ms < 110 && !receiptQueued(tel);
 }
 /* what a person's filing looks like — the baseline the night-zero tour
  * teaches and the handbook prints. MUST mirror oddField's thresholds:
@@ -802,7 +862,7 @@ function clock(mins) {
   const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
   return `${h12}:${String(m).padStart(2, "0")} ${h24 < 12 ? "am" : "pm"}`;
 }
-const SAY_SUFFIX = { "resent ×2": "sent twice", "queued": "delayed" };
+const SAY_SUFFIX = { "resent ×2": "sent twice", "queued": "queued" };
 function say(k, tel, filedMin) {
   const v = tel[k];
   if (k === "latency") {
@@ -862,7 +922,7 @@ function grounds(card, filedMin, tel, note, machineFile) {
     } else if (k === "latency") {
       if ((machineFile || []).some((e) => e.tel && e.tel.latency === tel.latency)) g = true; // (d)
       const ms = latencyMs(tel.latency);
-      if (ms !== null && ms < 110 && note !== EXCUSE_NOTES.latency) g = true;  // (a)
+      if (ms !== null && ms < 110 && !expressNoteValid(tel, note)) g = true;  // (a)
     } else if (k === "hops") {
       if (parseInt(tel.hops, 10) < 1 && note !== EXCUSE_NOTES.hops) g = true;  // (a)
     }
@@ -891,7 +951,9 @@ function explainGround(k, card, filedMin, tel, note, machineFile) {
   if (k === "latency") {
     const e = (machineFile || []).find((x) => x.tel && x.tel.latency === tel.latency);
     if (e) return `${L} ${v} — exactly what it sent on night ${e.night}`;
-    return `${L} ${v} — nothing crosses the city that fast`;
+    if (note === EXCUSE_NOTES.latency && receiptQueued(tel))
+      return `${L} ${v} — express filings do not queue`;
+    return `${L} ${v} — nothing crosses the city that fast without a valid express note`;
   }
   if (k === "hops") return `${L} ${v} — paper doesn't get here on its own`;
   return `${L} ${v} — unexplained`;
@@ -1004,6 +1066,9 @@ function dealSimplePostmarks(cases, d, machineFile, rng = Math.random) {
       tel[k] = k === "latency" ? oddLat() : oddVal(k, s.filedMin);
       note = EXCUSE_NOTES[k];
     }
+    if (!isBot && note === EXCUSE_NOTES.latency)
+      tel.receipt = tel.receipt.replace(/ · queued/g, "");
+    tel.note = note;
     tel.tells = grounds(c.card, s.filedMin, tel, note, mf);
     s.tel = tel; s.note = note;
   });
@@ -1028,10 +1093,10 @@ function routeConsistentPair(a, b) {
   const consistent = sa > sb ? ta > tb : ta < tb;
   // Express handling is the one lawful way a more-stopped trip can beat the
   // line. The note must sit on the over-stopped/fast row; it never excuses the
-  // quieter partner, and the machine never carries it on relational nights.
+  // quieter partner. A queued receipt voids the excuse: express filings do not queue.
   if (!consistent) {
     const overstopped = sa > sb ? a : b;
-    if (overstopped && overstopped.note === EXCUSE_NOTES.latency && latencyMs(overstopped.latency) < 110) return true;
+    if (overstopped && expressNoteValid(overstopped, overstopped.note)) return true;
   }
   return consistent;
 }
@@ -1061,7 +1126,9 @@ function relationalEvidence(tels) {
     .map(({ j }) => j);
   if (!others.length) return null;
   const copy = others.some((j) => tels[j].latency === mine.latency);
-  return { type: copy ? "route-copy" : "route-inversion", index, keys: ["latency", "hops"], others };
+  const forgedExpress = mine.note === EXCUSE_NOTES.latency && !expressNoteValid(mine, mine.note);
+  return { type: copy ? "route-copy" : "route-inversion", index,
+    keys: forgedExpress ? ["receipt", "latency", "hops"] : ["latency", "hops"], others };
 }
 function evidenceTypeFor(k, card, tel, machineFile) {
   if (k === "latency" && (machineFile || []).some((e) => e.tel && e.tel.latency === tel.latency))
@@ -1099,8 +1166,8 @@ function explainEvidence(ev, sub, subs, machineFile) {
     const line = say("origin", mine, sub.filedMin);
     const ms = parseInt(mine.hops, 10), os = parseInt(theirs.hops, 10);
     const mt = say("latency", mine, sub.filedMin), ot = say("latency", theirs, other.filedMin);
-    const forged = sub && sub.note === EXCUSE_NOTES.latency && latencyMs(mine.latency) >= 110
-      ? ` — its express note is a forgery; ${mt} is not express` : "";
+    const forged = sub && sub.note === EXCUSE_NOTES.latency && !expressNoteValid(mine, sub.note)
+      ? ` — its express note is a forgery; ${receiptQueued(mine) ? "express filings do not queue" : `${mt} is not express`}` : "";
     if (ev.type === "route-copy")
       return `TRAVEL TIME ${mt} — exactly ${who}'s trip on the same ${line}, but with ${ms} stops against their ${os}${forged}`;
     return `TRAVEL TIME ${mt} — same ${line} as ${who}: ${ms} stops cannot beat their ${os}-stop ${ot} trip${forged}`;
@@ -1253,6 +1320,170 @@ function dealStoryNegativePostmarks(cases, d, machineFile, rng = Math.random) {
       tells: [],
       note: notes[i],
     };
+    if (notes[i] === EXCUSE_NOTES.latency) tel.receipt = tel.receipt.replace(/ · queued/g, "");
+    subs[i].tel = tel;
+    subs[i].note = notes[i];
+  });
+
+  const evSubs = subs.map((s, i) => ({ ...s, card: cases[i].card }));
+  attachEvidence(evSubs, mf);
+  evSubs.forEach((es, i) => { subs[i].tel = es.tel; });
+  return subs;
+}
+
+/* Night four: the file negative-space night. The route web reconciles and
+ * the machine's origin fits its story; the only contradiction is temporal.
+ * It has run out of new numbers and exactly repeats a travel time already in
+ * its own file. The player has to clear the ledger, open the file, and match
+ * the number across nights. */
+function dealFileNegativePostmarks(cases, d, machineFile, rng = Math.random) {
+  const mf = machineFile || [];
+  const botI = cases.findIndex((c) => c.bot);
+  if (botI < 0) return dealSimplePostmarks(cases, d, machineFile, rng);
+  const eligible = [...new Set(mf.map((e) => e.tel && latencyMs(e.tel.latency))
+    .filter((v) => v !== null && v >= 110 && v <= 500))];
+  if (!eligible.length) return dealSimplePostmarks(cases, d, machineFile, rng);
+
+  const repeatValue = pick(rng, eligible);
+  const setting = (i) => (cases[i].card.tags || {}).setting || "indoor";
+  const humanIdx = cases.map((c, i) => i).filter((i) => i !== botI);
+  const subs = cases.map(() => ({ filedMin: 40 + ri(rng, 500) }));
+  const origins = cases.map(() => null);
+  const stops = cases.map(() => null);
+  const minutes = cases.map(() => null);
+  const notes = cases.map(() => pick(rng, NEUTRAL_NOTES));
+  const lineFor = (kind, n) => kind === "indoor" ? `EXT GATE ${n}` : `STREET BOX ${n}`;
+  const usedOrigins = new Set();
+  const claimLine = (kind) => {
+    let v = lineFor(kind, 1 + ri(rng, 6)), guard = 0;
+    while (usedOrigins.has(v) && guard++ < 60) v = lineFor(kind, 1 + ri(rng, 6));
+    usedOrigins.add(v);
+    return v;
+  };
+  const usedMinutes = new Set([repeatValue]);
+  const fileMinutes = new Set(mf.map((e) => e.tel && latencyMs(e.tel.latency)).filter((v) => v !== null));
+  const drawMinutes = (lo, hi) => {
+    lo = Math.max(1, Math.floor(lo)); hi = Math.min(500, Math.floor(hi));
+    if (hi < lo) [lo, hi] = [hi, lo];
+    let v = lo + ri(rng, Math.max(1, hi - lo + 1)), guard = 0;
+    while ((usedMinutes.has(v) || fileMinutes.has(v)) && guard++ < 160) v = lo + ri(rng, Math.max(1, hi - lo + 1));
+    if (usedMinutes.has(v) || fileMinutes.has(v)) {
+      for (let x = lo; x <= hi && (usedMinutes.has(v) || fileMinutes.has(v)); x++)
+        if (!usedMinutes.has(x) && !fileMinutes.has(x)) v = x;
+    }
+    usedMinutes.add(v);
+    return v;
+  };
+
+  const botSetting = setting(botI);
+  minutes[botI] = repeatValue;
+  notes[botI] = pick(rng, NEUTRAL_NOTES);
+  const assigned = new Set([botI]);
+
+  // The machine and one slow row strictly obey the line. Which side of the
+  // ordering the machine occupies depends on the repeated number itself.
+  const makeMachineConsistentWith = (partner, line) => {
+    origins[botI] = line; origins[partner] = line;
+    if (repeatValue <= 280) {
+      stops[botI] = 1 + ri(rng, 2);
+      stops[partner] = stops[botI] + 1;
+      minutes[partner] = drawMinutes(repeatValue + 25, repeatValue + 90);
+    } else {
+      stops[partner] = 1 + ri(rng, 2);
+      stops[botI] = stops[partner] + 1;
+      minutes[partner] = drawMinutes(Math.max(115, repeatValue - 90), repeatValue - 25);
+    }
+  };
+  const addExpressToLine = (fast, line) => {
+    origins[fast] = line;
+    const highest = Math.max(stops[botI] || 0, ...humanIdx.map((i) => origins[i] === line ? (stops[i] || 0) : 0));
+    stops[fast] = Math.min(6, highest + 1 + ri(rng, 2));
+    minutes[fast] = drawMinutes(18, 48);
+    notes[fast] = EXCUSE_NOTES.latency;
+  };
+  const assignExpressTriple = (slow1, slow2, fast, kind) => {
+    const line = claimLine(kind);
+    origins[slow1] = line; origins[slow2] = line; origins[fast] = line;
+    stops[slow1] = 2;
+    minutes[slow1] = drawMinutes(180, 230);
+    stops[slow2] = 3 + ri(rng, 2);
+    minutes[slow2] = drawMinutes(minutes[slow1] + 25, minutes[slow1] + 85);
+    stops[fast] = Math.min(6, stops[slow2] + 1);
+    minutes[fast] = drawMinutes(18, 48);
+    notes[fast] = EXCUSE_NOTES.latency;
+    assigned.add(slow1); assigned.add(slow2); assigned.add(fast);
+  };
+
+  // The false scent is structural, not optional texture. When possible the
+  // machine hides inside the very triple the express row seems to break;
+  // otherwise the express triple stands apart while the machine hides in a
+  // quieter human line. Either way, stripping the notes uniquely accuses the
+  // express person and reading the note clears the whole web.
+  const same = shuffle(rng, humanIdx.filter((i) => setting(i) === botSetting));
+  if (same.length >= 2) {
+    const slow = same[0], fast = same[1];
+    const line = claimLine(botSetting);
+    makeMachineConsistentWith(slow, line);
+    addExpressToLine(fast, line);
+    assigned.add(slow); assigned.add(fast);
+  } else {
+    if (same.length === 1) {
+      const partner = same[0];
+      makeMachineConsistentWith(partner, claimLine(botSetting));
+      assigned.add(partner);
+    } else {
+      origins[botI] = claimLine(botSetting);
+      stops[botI] = 1 + ri(rng, 3);
+    }
+    // With zero or one same-setting human, the other people are necessarily
+    // plentiful in the opposite setting: three of them carry the false scent.
+    const rest = shuffle(rng, humanIdx.filter((i) => !assigned.has(i)));
+    if (rest.length >= 3) assignExpressTriple(rest[0], rest[1], rest[2], setting(rest[0]));
+  }
+
+  // The remaining people are quiet corroborating texture: same-setting pairs
+  // share one lawful line; singleton rows keep unique lines.
+  const leftover = shuffle(rng, humanIdx.filter((i) => !assigned.has(i)));
+  const bySetting = { indoor: [], outdoor: [] };
+  leftover.forEach((i) => bySetting[setting(i) === "indoor" ? "indoor" : "outdoor"].push(i));
+  for (const kind of ["indoor", "outdoor"]) {
+    const group = bySetting[kind];
+    if (group.length >= 2) {
+      const [a, b] = group;
+      const line = claimLine(kind);
+      origins[a] = line; origins[b] = line;
+      stops[a] = 2 + ri(rng, 2);
+      stops[b] = Math.min(6, stops[a] + 1 + ri(rng, 2));
+      minutes[a] = drawMinutes(150, 260);
+      minutes[b] = drawMinutes(minutes[a] + 25, minutes[a] + 95);
+      assigned.add(a); assigned.add(b);
+    }
+  }
+  cases.forEach((_, i) => {
+    if (!origins[i]) origins[i] = claimLine(setting(i));
+    if (stops[i] === null) stops[i] = 1 + ri(rng, 5);
+    if (minutes[i] === null) minutes[i] = drawMinutes(115, 430);
+  });
+
+  const receiptFor = (filed, mins) => {
+    let extra = ri(rng, 11);
+    let suffix = "";
+    if (rng() < 0.35) {
+      if (rng() < 0.5) suffix = " · resent ×2";
+      else { suffix = " · queued"; extra += 15 + ri(rng, 45); }
+    }
+    return `rcvd ${fmtMin(filed + mins + extra)}${suffix}`;
+  };
+  cases.forEach((c, i) => {
+    const tel = {
+      latency: `${minutes[i]}ms`,
+      origin: origins[i],
+      hops: `${stops[i]}`,
+      receipt: receiptFor(subs[i].filedMin, minutes[i]),
+      tells: [],
+      note: notes[i],
+    };
+    if (notes[i] === EXCUSE_NOTES.latency) tel.receipt = tel.receipt.replace(/ · queued/g, "");
     subs[i].tel = tel;
     subs[i].note = notes[i];
   });
@@ -1273,22 +1504,32 @@ function dealRelationalPostmarks(cases, d, machineFile, rng = Math.random) {
   const humanIdx = cases.map((c, i) => i).filter((i) => i !== botI);
   const subs = cases.map(() => ({ filedMin: 40 + ri(rng, 500) }));
 
-  // two corroborating humans + the machine share one exact line. Prefer a
-  // clean same-setting cluster; if the card pool prevents it, the machine's
-  // mismatched story becomes extra evidence rather than a generation failure.
+  // Two corroborating humans + the machine share one exact line. auditSet
+  // deals enough same-setting cards to keep that cluster story-clean; route
+  // nights never borrow the third night's origin contradiction as evidence.
   const pairs = [];
   for (let a = 0; a < humanIdx.length; a++)
     for (let b = a + 1; b < humanIdx.length; b++)
       if (setting(humanIdx[a]) === setting(humanIdx[b])) pairs.push([humanIdx[a], humanIdx[b]]);
   if (!pairs.length) return dealSimplePostmarks(cases, d, machineFile, rng);
   const preferred = pairs.filter((pr) => pr.every((i) => setting(i) === setting(botI)));
-  const partnerPool = preferred.length ? preferred : pairs;
+  // Selective corroboration needs a third human who can lawfully share the
+  // cluster line. On note and forgery nights prefer a same-story pair with
+  // at least one more same-setting person outside it. That spare person can
+  // become the false express witness; a two/two card split honestly cannot
+  // support the shape, so those deals keep the older two-witness web.
+  const countSetting = (st) => humanIdx.filter((i) => setting(i) === st).length;
+  const shadowCapable = preferred.filter((pr) => countSetting(setting(pr[0])) >= 3);
+  const partnerPool = (d === 1 || d === 4) && shadowCapable.length ? shadowCapable
+    : preferred.length ? preferred : pairs;
   const partners = pick(rng, partnerPool);
   const [p1, p2] = partners;
   const partnerSetting = setting(p1);
+  const shadowCandidates = humanIdx.filter((i) => i !== p1 && i !== p2 && setting(i) === partnerSetting);
+  const shadowI = (d === 1 || d === 4) && shadowCandidates.length ? pick(rng, shadowCandidates) : -1;
   const lineNo = 1 + ri(rng, 6);
   const clusterOrigin = partnerSetting === "indoor" ? `EXT GATE ${lineNo}` : `STREET BOX ${lineNo}`;
-  const cluster = new Set([botI, p1, p2]);
+  const cluster = new Set(shadowI >= 0 ? [botI, p1, p2, shadowI] : [botI, p1, p2]);
 
   const usedOrigins = new Set([clusterOrigin]);
   const normalOrigin = (st) => st === "indoor" ? `EXT GATE ${1 + ri(rng, 6)}` : `STREET BOX ${1 + ri(rng, 6)}`;
@@ -1347,6 +1588,7 @@ function dealRelationalPostmarks(cases, d, machineFile, rng = Math.random) {
   const excused = new Map();
   const routeExcused = decoyPair.length && excusedWanted > 0 ? pick(rng, decoyPair) : -1;
   if (routeExcused >= 0) excused.set(routeExcused, "route-express");
+  if (shadowI >= 0) excused.set(shadowI, "route-express");
   const nonCluster = shuffle(rng, humanIdx.filter((i) => !cluster.has(i) && i !== routeExcused));
   nonCluster.slice(0, Math.max(0, excusedWanted - excused.size)).forEach((i) => {
     // A decoy partner must stay on the same exact line, so only a receipt
@@ -1355,9 +1597,10 @@ function dealRelationalPostmarks(cases, d, machineFile, rng = Math.random) {
     excused.set(i, decoyPair.includes(i) ? "receipt" : pick(rng, TEL_KEYS));
   });
 
-  // the machine's relational shape: night one is a copy; later nights mix
-  // copies and both inversion directions. Night four tries to repeat the file.
-  let shape = d === 0 ? "copy" : pick(rng, ["copy", "fast", "slow"]);
+  // The machine's relational shape: night one is a copy; night two mixes
+  // copies and both inversion directions. Night five is always the fast,
+  // apparently express-cleared inversion whose queued receipt voids the excuse.
+  let shape = d === 0 ? "copy" : d === 4 ? "fast" : pick(rng, ["copy", "fast", "slow"]);
   const eligibleFileLat = [...new Set(mf.map((e) => e.tel && latencyMs(e.tel.latency))
     .filter((v) => v !== null && v >= 110 && v <= 500))];
   let repeatValue = null;
@@ -1381,9 +1624,15 @@ function dealRelationalPostmarks(cases, d, machineFile, rng = Math.random) {
     } else {
       minutes[p1] = drawMinutes(180, 245);
       minutes[p2] = minutes[p1] + 35 + ri(rng, 45);
-      const hi = Math.max(111, minutes[p1] - 10);
-      minutes[botI] = drawMinutes(110, hi);
-      if (minutes[botI] >= minutes[p1]) minutes[botI] = minutes[p1] - 10;
+      if (d === 4) {
+        // The forged express must be fast enough that trusting the note would
+        // clear the route. Its queued receipt is what invalidates the excuse.
+        minutes[botI] = drawMinutes(35, 95);
+      } else {
+        const hi = Math.max(111, minutes[p1] - 10);
+        minutes[botI] = drawMinutes(110, hi);
+        if (minutes[botI] >= minutes[p1]) minutes[botI] = minutes[p1] - 10;
+      }
     }
   } else { // slow: fewer stops, yet the longer trip
     stops[p1] = 4; stops[p2] = 5; stops[botI] = 2 + ri(rng, 2);
@@ -1420,6 +1669,17 @@ function dealRelationalPostmarks(cases, d, machineFile, rng = Math.random) {
     }
   }
   [p1, p2].forEach((i) => usedMinutes.add(minutes[i]));
+
+  // The false witness shares the machine's exact line and looks like a
+  // corroborator at a glance. It is over-stopped and impossibly fast, but
+  // unlike the machine's forgery its express note is genuine: once the note
+  // is read it agrees with everyone. Citing it is therefore a wrong citation,
+  // while the two slower witnesses still prove the machine's ordering break.
+  if (shadowI >= 0) {
+    stops[shadowI] = Math.min(8, stops[botI] + 1 + ri(rng, 2));
+    const hi = Math.min(48, minutes[botI] - 10);
+    minutes[shadowI] = drawMinutes(18, Math.max(18, hi));
+  }
 
   // the remaining humans are ordinary. A decoy pair still obeys the route
   // law, so comparison — not line-counting — is what separates noise from proof.
@@ -1468,7 +1728,8 @@ function dealRelationalPostmarks(cases, d, machineFile, rng = Math.random) {
       const k = excused.get(i);
       if (k === "latency") {
         let v = 3 + ri(rng, 26), guard = 0;
-        while (usedOddLat.has(v) && guard++ < 40) v = 3 + ri(rng, 26);
+        const taken = () => minutes.some((m, j) => j !== i && m === v);
+        while ((usedOddLat.has(v) || taken()) && guard++ < 40) v = 3 + ri(rng, 26);
         usedOddLat.add(v);
         minutes[i] = v;
       }
@@ -1486,11 +1747,16 @@ function dealRelationalPostmarks(cases, d, machineFile, rng = Math.random) {
     };
     if (!isBot && excused.has(i) && excused.get(i) === "receipt")
       tel.receipt = `rcvd ${fmtMin(subs[i].filedMin)} · no delay`;
-    if (isBot) {
-      // Night five: the machine has learned the clerk's vocabulary and may
-      // forge the express excuse. Its trip is never genuinely express-fast, so
-      // the words are camouflage rather than an answer to the route law.
-      if (d === 4 && rng() < 0.55) note = EXCUSE_NOTES.latency;
+    if (isBot && d === 4) {
+      // Night five: the machine has learned the clerk's vocabulary. The words
+      // would clear the route; the queued receipt is the contradiction that
+      // proves they are forged.
+      note = EXCUSE_NOTES.latency;
+    }
+    if (!isBot && note === EXCUSE_NOTES.latency)
+      tel.receipt = tel.receipt.replace(/ · queued/g, "");
+    if (isBot && d === 4) {
+      tel.receipt = tel.receipt.replace(/ · resent ×2| · queued/g, "") + " · queued";
     }
     tel.note = note;
     subs[i].tel = tel;
@@ -1507,11 +1773,12 @@ function dealRelationalPostmarks(cases, d, machineFile, rng = Math.random) {
 }
 
 function dealPostmarks(cases, d, machineFile, rng = Math.random) {
-  // cold open's two-paper orientation keeps the simpler deal. Night three is
-  // the negative-space story night; the other real nights use the relational
-  // route web.
+  // Cold open's two-paper orientation keeps the simpler deal. Night three is
+  // the story negative-space night, night four the file negative-space night;
+  // the other real nights use the relational route web.
   if (!cases || cases.length !== 5) return dealSimplePostmarks(cases, d, machineFile, rng);
   if (d === 2) return dealStoryNegativePostmarks(cases, d, machineFile, rng);
+  if (d === 3) return dealFileNegativePostmarks(cases, d, machineFile, rng);
   return dealRelationalPostmarks(cases, d, machineFile, rng);
 }
 
@@ -1626,6 +1893,7 @@ const api = {
   FORGE_THRESHOLD, forgeSuspicion, forgeJudge,
   TEL_KEYS, TEL_LABELS, TYPICAL, NEUTRAL_NOTES, EXCUSE_NOTES, NIGHT_MEMO,
   fmtMin, clock, say, oddField, grounds, explainGround, nightFaces, dealPostmarks, dealFinalePostmarks,
+  receiptQueued, expressNoteValid,
   routeConsistentPair, routeConsistentSet, routeSuspects, relationalEvidence, explainEvidence,
   PS, PS_MACHINE, PS_AFTER_COVERED, PS_AFTER_MISSED, psLine,
 };

@@ -71,6 +71,8 @@ async function workNight(mode, nightIndex = -1) {
     ok(`case ${i + 1}: no P.S. before the stamp`, !$("#caseCard .ps-slip"));
     const mf = $("#mfileBtn");
     if (mf && !mf.classList.contains("hidden")) {
+      if (nightIndex === 3 && i === 0)
+        ok("night four file starts closed until the clerk chooses it", !$("#machineFile").classList.contains("open"));
       click(mf); await sleep(80); jargon("machine file open"); click(mf); await sleep(60);
     }
     const sub = G().auditSubs[i];
@@ -79,6 +81,24 @@ async function workNight(mode, nightIndex = -1) {
         const evs = sub.tel.evidence || [];
         ok("night three machine evidence is exactly story-only",
           evs.length === 1 && evs[0].type === "story-contradiction" && evs[0].keys[0] === "origin");
+      }
+      if (nightIndex === 3) {
+        const evs = sub.tel.evidence || [];
+        ok("night four machine evidence is exactly file-repeat",
+          evs.length === 1 && evs[0].type === "machine-repeat" && evs[0].keys[0] === "latency");
+        ok("night four repeated travel time is genuinely in the machine file",
+          G().machineFile.some((e) => e.tel.latency === sub.tel.latency));
+        ok("night four route web is publicly consistent",
+          window.eval("LOGIC").routeConsistentSet(G().auditSubs.map((x) => x.tel)));
+      }
+      if (nightIndex === 4) {
+        const evs = sub.tel.evidence || [];
+        ok("night five machine leads with forged route evidence",
+          evs.length >= 1 && evs[0].type === "route-inversion" && evs[0].keys.includes("receipt"));
+        ok("night five machine carries the queued express contradiction",
+          sub.note === window.eval("LOGIC").EXCUSE_NOTES.latency && sub.tel.receipt.includes("queued"));
+        ok("night five receipt visibly says queued",
+          ($("#caseCard").textContent || "").includes("queued"));
       }
       window.stamp("SUS");
       await sleep(150);
@@ -192,6 +212,16 @@ for (let n = 0; n < 5; n++) {
     const proof = $("#auditSummary .sum-proof");
     ok("night three summary states the negative-space proof",
       !!proof && /story is (indoors|outdoors)/.test(proof.textContent) && /The rows agreed; the story did not/.test(proof.textContent));
+  }
+  if (n === 3) {
+    const proof = $("#auditSummary .sum-proof");
+    ok("night four summary states the file proof",
+      !!proof && /exactly what it sent on night/.test(proof.textContent) && /The rows agreed; the file did not/.test(proof.textContent));
+  }
+  if (n === 4) {
+    const proof = $("#auditSummary .sum-proof");
+    ok("night five summary states the forgery proof",
+      !!proof && /express filings do not queue/.test(proof.textContent) && /back in order/.test(proof.textContent));
   }
   const btn = d.querySelector("#auditActions button");
   const isLast = n === 4;

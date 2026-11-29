@@ -26,9 +26,10 @@ everyone who clocks in), and the face's real owner never files. Learning
 a face buys you nothing — **the week escalates the comparison**: exact
 route copies, express human decoys whose notes genuinely fit, a
 negative-space night where the routes clear themselves and only the story
-contradicts the postmark, a travel time repeated from its own file (**F**
-opens it), and finally a machine that has learned to forge the clerk's
-vocabulary. When the story week closes, the desk keeps running:
+contradicts the postmark, a file-only night where the route web agrees and a
+travel time repeated from its own file (**F** opens it) is the only tell,
+and finally a machine that has learned to forge the clerk's express
+vocabulary — until its queued receipt gives the forgery away. When the story week closes, the desk keeps running:
 **overtime** deals a fresh five-night
 run from a generated docket (new faces included) — a second daily
 ritual next to the week.
@@ -94,8 +95,9 @@ python3 -m http.server 8000
   human; a contradiction without one is the machine. Later nights ask
   more: a route that cannot stand beside the other filings, a night where
   every route agrees and the wrong-kind origin contradicts the story, a
-  travel time the machine has already sent — check its file (`F`) — and a
-  forged express note whose numbers do not fit. Everything else is
+  night where the agreed route web sends you to the machine's file (`F`)
+  for the repeated travel time, and a forged express note whose queued
+  receipt voids the excuse. Everything else is
   texture: the off-square drop, the quiet landing — every sender draws
   from the same pool, so none of it is a signature.
 - **Strikes**: the stakes are symmetric — a wrong stamp is a strike,
@@ -154,6 +156,11 @@ Verification — the tripwire, run it after touching the spine:
 - `node test-logic.mjs` hammers `logic.js` with 2,000 seeded deals, audits
   and clues per day plus 300 generated overtime weeks and 2,000 finale
   seeds, asserting invariants (determinism included).
+- `node test-deduction.mjs` proves the weekly deduction ladder over 2,000
+  seeds × 5 nights: exact per-night evidence signatures, consistent
+  negative-space route webs, selective corroboration, necessary night-five
+  forged express, reader-tier misses, one chargeable machine, and zero
+  unexcused human evidence.
 - `node audit-deduction.mjs` is the Golden Idol loop as code: for 300
   seeded dockets per day it checks what a perfect logician could conclude
   — pinning rate, single-word harmful theories (0% on all five nights),
@@ -164,18 +171,18 @@ Verification — the tripwire, run it after touching the spine:
   (93 checks).
 - `node test-night.mjs` proves the audit spine: nonlinear ledger
   inspection, HUMAN/SUS outcomes, corroborating-row accusations,
-  mid-accusation resume, wrong-link strikes, and the ledger payoff
-  (54 checks).
+  mid-accusation resume, wrong-link strikes, selective wrong citations,
+  and the ledger payoff (60+ checks).
 - `node test-week.mjs` plays the rebuilt week end to end — night zero,
-  five night-only shifts including the negative-space third night, and
-  the finale (142 checks).
+  five night-only shifts including the story/file negative-space nights and
+  the forged-express finale night, and the finale (150+ checks).
 - `node test-finale.mjs` proves the belong finale: across 12 seeds,
   exactly one clause ever cuts only the machine, and all three endings
   (clean / collateral / belong) are reachable (112 checks).
 - `node test-overtime.mjs` proves overtime kept its deduction days through
   the first three days: the day docket deals, a passing card survives,
   and each night still audits five filings with one machine — night three
-  included (35 checks).
+  included (30+ checks).
 
 The day/night shift is `body[data-shift]` + CSS variables; the UI layer
 is inline SVG + CSS, and the room behind it is painted key art

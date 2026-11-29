@@ -90,9 +90,8 @@ filed that night — and a new kind of lie:
 - **Night 1** — learn the network law: on the same exact line, more stops take longer.
 - **Night 2** — people break the route law too — but a genuine express note fits the numbers. Theirs is explained; the machine's isn't.
 - **Night 3** — the negative-space night: clear the express scent and the routes agree. Then the paper itself testifies — its origin contradicts the story it is wearing.
-- **Night 4** — it has run out of new numbers. Open **its file** (`F`):
-  one of tonight's postmarks repeats something it filed before.
-- **Night 5** — everything it has ever tried, once more — including a forged express note on a trip that is not express.
+- **Night 4** — the file-only night: clear the routes and nothing in the ledger accuses it. Then open **its file** (`F`): one of tonight's travel times is a number it has already sent.
+- **Night 5** — it has learned the clerk's words. The express note would clear the route — except the receipt says the filing was queued, and express filings do not queue.
 
 Nothing is hidden and nothing is flagged for you. Every catch is a
 deduction you can explain in one sentence — and the verdict says it back.
@@ -124,7 +123,7 @@ link-for-link. The share card is the multiplayer: no lobby, just grids.
 
 **🏆 THE READERS.** Compare reads, not scores. Post your card in the jam
 thread with one question ("night 4 — it wore TESS's face and the only tell
-was the receipt. Did you get it?"). Best conversations get collected into
+was a travel time echoed from its own file. Did you get it?"). Best conversations get collected into
 community collections.
 
 ## Controls (page section, keep short)
@@ -140,7 +139,7 @@ community collections.
 - One question on every screen: *which filing is the machine?*
 - One rule: a person's oddity has a reason written on the paper. Its doesn't.
 - It shifts every night — a new face, a new kind of lie: route copies,
-  express decoys, a negative-space story contradiction, repetition, forgery
+  express decoys, a negative-space story contradiction, a file-only repetition, queued-express forgery
 - Point at it: circle the field with the grease pencil, then stamp
 - A correct catch clears the rest of the tray by elimination
 - Verdicts are shown, not explained — the photo unmasks, the desk circles
@@ -179,7 +178,7 @@ moment — the pencil circles the field, the stamp lands, the photo unmasks.
 | 1 | ONE FILING ISN'T HUMAN                 | Title card, then night zero: the five faces beat, premise line, one filing landing on the desk |
 | 2 | PEOPLE ARE ODD. PEOPLE EXPLAIN THEMSELVES. | The ledger: an over-stopped `24 min` trip looks impossible until the yellow note reads "sent by express — a fast trip" — stamped HUMAN |
 | 3 | SPOT THE MACHINE                       | The flip: circle `TRAVEL TIME` → `SUS` → tap the corroborating ledger row → the red thread draws, +125, the ID photo glitches to grey: IT WORE TESS |
-| 4 | IT SHIFTS EVERY NIGHT                  | Quick cuts: a street box on an indoor filing · the express scent cleared by its note · the CRT file with the repeated travel time · a forged express note whose numbers do not fit · five different faces unmasking |
+| 4 | IT SHIFTS EVERY NIGHT                  | Quick cuts: a street box on an indoor filing · the express scent cleared by its note · the CRT file with the repeated travel time · a queued receipt voiding a forged express note · five different faces unmasking |
 | 5 | DOES IT GET TO BELONG?                 | The finale ledger, the machine's final proof, the clause chosen, the pen signs — then the ending title |
 | 6 | Montage (6s, quick cuts on the beat)   | DOUBLE PAY stamp · the desk's red ring on a miss · third-strike CUT (room goes dark) · LAST HUMAN STANDING / THE DAY SHIFT IS AUTOMATED titles |
 | 7 | End slate (4s)                         | NIGHT SHIFT · Game Off 2026 · play in your browser · [itch URL] |

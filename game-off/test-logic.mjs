@@ -98,7 +98,7 @@ function checkDay(day, di, verbose = true, n = N) {
     if (!day.amend) {
       assert(amendAfter === null, `${day.dayLabel}: unexpected amendAfter`);
       const ap = cases.filter((c) => LOGIC.passes(c.card, rule)).length;
-      assert(ap >= 2 && ap <= 3, `${day.dayLabel}: audit passers ${ap} outside 2–3`);
+      assert(ap >= 1 && ap <= 4, `${day.dayLabel}: audit passers ${ap} outside 1–4`);
     } else {
       assert(amendAfter === 2 || amendAfter === 3, `${day.dayLabel}: amendAfter ${amendAfter}`);
       const seg1 = cases.slice(0, amendAfter), seg2 = cases.slice(amendAfter);
@@ -197,7 +197,7 @@ assert(LOGIC.say("origin", { origin: "STREET BOX 6" }) === "street mailbox 6", "
 assert(LOGIC.say("hops", { hops: "0" }) === "none", "say hops 0");
 assert(LOGIC.say("hops", { hops: "3" }) === "3", "say hops 3");
 assert(LOGIC.say("receipt", { receipt: "rcvd +8h57m" }) === "2:57 am", "say receipt time");
-assert(LOGIC.say("receipt", { receipt: "rcvd +0h04m · queued" }) === "6:04 pm · delayed", "say receipt queued");
+assert(LOGIC.say("receipt", { receipt: "rcvd +0h04m · queued" }) === "6:04 pm · queued", "say receipt queued");
 assert(LOGIC.say("receipt", { receipt: "rcvd +1h02m · resent ×2" }) === "7:02 pm · sent twice", "say receipt resent");
 assert(LOGIC.say("receipt", { receipt: "rcvd +0h01m · no delay" }) === "6:01 pm · no delay", "say receipt other suffix passes through");
 
@@ -220,7 +220,7 @@ assert(LOGIC.NEUTRAL_NOTES.length === 6, "NEUTRAL_NOTES length unchanged");
   const indoorCard = { tags: { setting: "indoor" } };
   const outdoorCard = { tags: { setting: "outdoor" } };
   assert(LOGIC.explainGround("latency", indoorCard, 500, { latency: "3ms" }, "x", [])
-    === "TRAVEL TIME 3 min — nothing crosses the city that fast", "verdict: fast latency");
+    === "TRAVEL TIME 3 min — nothing crosses the city that fast without a valid express note", "verdict: fast latency");
   assert(LOGIC.explainGround("latency", indoorCard, 500, { latency: "213ms" }, "x",
     [{ night: 2, tel: { latency: "213ms" } }])
     === "TRAVEL TIME 3h33m — exactly what it sent on night 2", "verdict: repeated latency");

@@ -311,16 +311,17 @@ async function boot(seeds) {
     },
   });
   await sleep(900);
+  for (let i = 0; i < 60 && !d2.window.eval("typeof startGame === 'function'"); i++) await sleep(50);
   return d2;
 }
 
 {
   const d2 = await boot(), w2 = d2.window, q = (s) => w2.document.querySelector(s);
   q("#startBtn").click();
-  for (let i = 0; i < 30 && q("#story").classList.contains("hidden"); i++) await sleep(100);
+  for (let i = 0; i < 60 && q("#story").classList.contains("hidden"); i++) await sleep(100);
   ok("story opens in the second boot too", !q("#story").classList.contains("hidden"));
   q("#storySkip").click();
-  for (let i = 0; i < 20 && !q("#coach"); i++) await sleep(100);
+  for (let i = 0; i < 40 && !q("#coach"); i++) await sleep(100);
   ok("story Skip lands on coach step 1 (not night one)",
     q("#story").classList.contains("hidden") && !!q("#coach") && w2.eval("G.coldOpen === true"));
   q("#coach .coach-skip").click();

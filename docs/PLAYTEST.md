@@ -105,15 +105,23 @@ paid off — and whether night 1 holds once the training wheels come off.
    other rows*. If they met an express route, ask: "Why was the fast
    over-stopped human legal?" They should mention the note fitting the
    numbers, not merely the presence of a note.
-7. "Did you ever distrust a clerk's note?" Night five may forge the
-   express vocabulary on a trip that is not genuinely express-fast. The
-   desired read is quantitative: the words do not fit the numbers.
-8. "Could you read and use the ledger on your screen?" Note device and
+7. "On night four, what did you do once the routes agreed?" They should
+   say they opened the machine's file and matched tonight's repeated travel
+   time across nights. If the file felt like decoration or they solved the
+   night without it, the file-only inversion has failed.
+8. "Did you ever distrust a clerk's note?" On night five the express words
+   must be read against the whole postmark: express filings do not queue.
+   They should be able to say why the queued receipt voids the excuse and
+   why the route contradiction returns once it is discounted.
+9. "Which same-line row did you cite, and why?" Watch especially for the
+   lawful express shadow. Citing it should feel like a fair mistake because
+   the note clears that row; it must not feel arbitrary.
+10. "Could you read and use the ledger on your screen?" Note device and
    window size. Mobile scroll is acceptable; hidden stamp controls or
    horizontal overflow are not.
-9. "Did the night-summary proof make the catch clearer or more
+11. "Did the night-summary proof make the catch clearer or more
    satisfying?" It should let them repeat the deduction in one sentence.
-10. "Did clearing the tray after the catch feel sharp, or too short?"
+12. "Did clearing the tray after the catch feel sharp, or too short?"
    Elimination is intentional once the only machine is proven; watch for
    lost closure rather than lost difficulty.
 
@@ -127,6 +135,8 @@ paid off — and whether night 1 holds once the training wheels come off.
 | "Still don't know what the game is" at night 1 | The premise didn't survive night zero — re-check the tray summary line |
 | Strikes feel random | Verdict line isn't naming the field — tighten `auditSummary` copy |
 | Night three ends in a guess or a stall | The negative-space shift isn't taught — first check whether the player cleared the express scent, then whether the memo/nudge made them reopen the paper |
+| Night four is solved without the file | The repeat is leaking into route evidence or the file opens itself — restore the file-only invariant |
+| Night five feels like decoration rather than a new act | Check whether accepting the express note would truly clear the route, and whether the queued receipt is visible/explained |
 | "The music is weird" / hum complaint | `initAmbient` mix — drone must stay under attention; owner ear-check first |
 | Skips everything before the first stamp | Skippable is working, but check they still got premise → catch (test says they must) |
 | Can't name a regular or what a stamp costs a person | The Register layer isn't landing — check P.S. visibility (dwell/typography) before adding more story |

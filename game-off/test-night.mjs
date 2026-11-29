@@ -285,7 +285,53 @@ for (let i = 0; i < 4; i++) {
   if (G().auditSubs[0].armed !== KEYS[i]) console.log("   dbg", window.eval(`JSON.stringify({storyOn: typeof storyOn !== "undefined" && storyOn, briefOpen: typeof briefOpen !== "undefined" && briefOpen, locked: G.auditLocked, idx: G.auditIdx, pick: G.auditSubs[G.auditIdx] && G.auditSubs[G.auditIdx].pick, pf: G.auditSubs[G.auditIdx] && G.auditSubs[G.auditIdx].pendingFlag, amending: G.amending, tourLock: G.tourLock, dossierHidden: $("dossier").classList.contains("hidden"), gameHidden: $("game").classList.contains("hidden")})`));
 }
 
-/* 10 — a correct HUMAN stamp on an explained oddity says why it was lawful */
+/* 10 — night five makes corroboration selective: the same-line express
+ * human is a plausible but wrong citation, while the slower witnesses prove
+ * the machine's unexcused ordering break. The queued receipt is a valid way
+ * to enter that relational accusation. */
+window.eval(`SEED = "selective-link"; G.coldOpen = false; G.day = 4; G.strikes = 0; G.machineFile = []; G.auditLocked = false; startAudit();`);
+await sleep(400);
+for (let g = 0; g < 6 && window.eval("briefOpen"); g++) {
+  window.eval("endBrief()");
+  await sleep(120);
+}
+const selBot = G().auditSubs.findIndex((s) => s.bot);
+const selEv = G().auditSubs[selBot].tel.evidence.find((e) => e.type === "route-copy" || e.type === "route-inversion");
+const falseLink = G().auditSubs.findIndex((s, i) => i !== selBot && s.tel.origin === G().auditSubs[selBot].tel.origin && !selEv.others.includes(i));
+ok("night five deals a same-line false witness", falseLink >= 0);
+ok("night five false witness is a genuine express human",
+  falseLink >= 0 && G().auditSubs[falseLink].note === window.eval("LOGIC").EXCUSE_NOTES.latency &&
+  !G().auditSubs[falseLink].tel.receipt.includes("queued"));
+ok("night five forged receipt is part of the evidence", selEv.keys.includes("receipt"));
+resetSub(selBot);
+window.renderCase();
+await sleep(180);
+window.stamp("SUS");
+await sleep(160);
+window.flagField("receipt");
+await sleep(160);
+ok("receipt entry asks for corroboration", G().auditSubs[selBot].pendingLink === true);
+const strikesBeforeFalseWitness = G().strikes;
+d.querySelector(`#ledgerRows .ledger-row[data-i="${falseLink}"]`).click();
+await sleep(320);
+ok("same-line express witness is a wrong citation", G().auditSubs[selBot].correct === false);
+ok("wrong selective citation strikes", G().strikes === strikesBeforeFalseWitness + 1);
+ok("wrong selective citation explains the genuine express excuse",
+  (G().wire || []).some((l) => /genuinely express; the note clears it/.test(l)));
+window.eval("G.strikes = 0");
+resetSub(selBot);
+window.renderCase();
+await sleep(160);
+window.stamp("SUS");
+await sleep(140);
+window.flagField("receipt");
+await sleep(140);
+d.querySelector(`#ledgerRows .ledger-row[data-i="${selEv.others[0]}"]`).click();
+await sleep(650);
+ok("valid witness still completes the forged-express catch",
+  G().auditSubs[selBot].correct === true && G().auditSubs[selBot].earned === 125);
+
+/* 11 — a correct HUMAN stamp on an explained oddity says why it was lawful */
 window.eval(`SEED = "excused-verify"; G.coldOpen = false; G.day = 1; G.strikes = 0; G.auditLocked = false; startAudit();`);
 await sleep(300);
 for (let g = 0; g < 6 && window.eval("briefOpen"); g++) {

@@ -581,7 +581,7 @@ function renderWire() {
 
 /* its file: every postmark the machine has filed this run, kept like the
  * wire log — the night desk's long memory. Hidden until it has an entry;
- * auto-opens on the night the repeat tell arrives (F toggles). */
+ * after that it opens only when the clerk chooses it (F toggles). */
 function paintMachineFile() {
   const btn = $("mfileBtn"), panel = $("machineFile");
   if (!btn || !panel) return;
@@ -591,10 +591,6 @@ function paintMachineFile() {
   $("mfRows").innerHTML = (G.machineFile || []).map((e) =>
     `<div class="mf-line">N${e.night} ${e.face} — travel <b class="mf-lat">${say("latency", e.tel, e.filedMin)}</b> · from ${say("origin", e.tel, e.filedMin)} · stops ${say("hops", e.tel, e.filedMin)} · arrived&nbsp;${say("receipt", e.tel, e.filedMin).replace(" · no delay", "")}</div>`).join("");
   panel.classList.toggle("hidden", !n);
-  // on the wide desk the file lives in the side column — entries mean it
-  // should be open unless the clerk shut it themselves
-  if (n && !panel.dataset.touched && typeof matchMedia === "function" && matchMedia("(min-width:1100px)").matches)
-    panel.classList.add("open");
 }
 function toggleMachineFile(force) {
   const panel = $("machineFile");
@@ -1932,7 +1928,7 @@ const TEL_TIPS = {
   latency: "how long the paper took to arrive — people wait on the wire",
   origin: "where it was sent from — the kind should match the story",
   hops: "how many stops it made on the way",
-  receipt: "when the desk logged it",
+  receipt: "when the desk logged it — queued means it waited, and express does not queue",
 };
 const typicalLine = (k, card) => k === "origin"
   ? ((card.tags || {}).setting === "indoor" ? "an indoor line" : "a street mailbox")
@@ -2046,12 +2042,9 @@ function startAudit(resume) {
   } else {
     memoEl.classList.add("hidden");
   }
-  // the file opens itself the night the repeat tell can land — after
-  // that it stays the player's call (F, or the HUD button)
-  if (!G.coldOpen && G.day >= 3 && (G.machineFile || []).length)
-    toggleMachineFile(true);
-  else
-    paintMachineFile();
+  // The file is visible but never opens itself: night four's negative space
+  // only works if the clerk first reads the tray, then chooses to consult it.
+  paintMachineFile();
   if (G.auditIdx >= G.auditSubs.length) auditSummary();
   else renderCase();
   persist();
@@ -2410,7 +2403,9 @@ function flagField(k) {
   // the filing that makes the first one impossible. The ledger is the answer.
   if (isMachine(sub) && isRouteEvidence(ev)) {
     sub.pendingLink = true;
-    wire(`· ${TEL_LABEL[k]} is locally ordinary — which filing does it contradict?`);
+    wire(k === "receipt"
+      ? `· the queued receipt voids the express note — once excuses are read, which filing does the unexcused trip contradict?`
+      : `· ${TEL_LABEL[k]} is locally ordinary — once excuses are read, which filing does it contradict?`);
     setValeDissonance(false);
     renderCase();
     persist();
@@ -2474,8 +2469,10 @@ function resolveAccusation(sub) {
     if ((!isMachine(sub) || failedLink) && !G.coldOpen && G.mode !== "machine" && G.status === "player" && G.strikes < 3) {
       G.strikes++;
       sub.struck = true;
+      const cited = G.auditSubs[sub.linkIdx];
+      const excusedCite = cited && cited.note === EXCUSE_NOTES.latency && LOGIC.expressNoteValid(cited.tel, cited.note);
       wire(failedLink
-        ? `✗ wrong corroborator — ${G.auditSubs[sub.linkIdx] ? G.auditSubs[sub.linkIdx].filer : "that filing"} does not prove it · strike`
+        ? `✗ wrong corroborator — ${cited ? cited.filer : "that filing"} ${excusedCite ? "is genuinely express; the note clears it" : "does not prove it"} · strike`
         : `✗ ${sub.filer} — strike · under review`);
     } else {
       wire(`✗ ${sub.filer} — no grounds`);
@@ -2556,18 +2553,22 @@ function paintLedger() {
   const linking = !!(cur && cur.pendingLink);
   box.classList.toggle("link-mode", linking);
   $("ledgerPrompt").textContent = linking
-    ? `which filing contradicts ${cur.filer}'s ${TEL_LABEL[cur.flagKey] || "trip"}? tap its row`
+    ? `once excuses are read, which filing contradicts ${cur.filer}'s ${TEL_LABEL[cur.flagKey] || "trip"}? tap its row`
     : "compare the rows — one trip does not survive the others";
   const relationalCatch = G.auditSubs.find((x) => x.bot && x.pick === "SUS" && x.correct && x.relationalCatch);
   const catchEv = relationalCatch ? evidenceForKey(relationalCatch, relationalCatch.flagKey) : null;
   const ringKeys = new Set(catchEv && isRouteEvidence(catchEv) ? catchEv.keys || [] : []);
   const ringRows = new Set();
+  let catchMachineI = -1;
   if (relationalCatch) {
-    ringRows.add(G.auditSubs.indexOf(relationalCatch));
+    catchMachineI = G.auditSubs.indexOf(relationalCatch);
+    ringRows.add(catchMachineI);
     if (relationalCatch.linkIdx !== null && relationalCatch.linkIdx !== undefined) ringRows.add(relationalCatch.linkIdx);
   }
   const cellClass = { latency: "lr-time", origin: "lr-origin", hops: "lr-hops", receipt: "lr-route" };
-  const cellCls = (i, k) => ringRows.has(i) && ringKeys.has(k) ? " cell-ring ok" : "";
+  // receipt validates a forged excuse on the accused row only; the ordering
+  // numbers are what the corroborating row proves.
+  const cellCls = (i, k) => ringRows.has(i) && ringKeys.has(k) && (k !== "receipt" || i === catchMachineI) ? " cell-ring ok" : "";
   rowsEl.innerHTML = G.auditSubs.map((s, i) => {
     const state = s.autoCleared ? "cleared"
       : s.pick ? `${s.pick}${s.correct === false ? " ✗" : s.correct ? " ✓" : ""}`
@@ -2662,7 +2663,7 @@ function ledgerRowClick(i) {
   const cur = G.auditSubs[G.auditIdx];
   if (cur && cur.pendingLink) {
     if (i === G.auditIdx) {
-      wire("· the accusation needs another filing — pick the row it contradicts");
+      wire("· the accusation needs another filing — pick the row that still contradicts it once excuses are read");
       return;
     }
     linkEvidence(i);
@@ -2810,7 +2811,7 @@ function renderCase() {
           `<button class="flag-f" type="button" data-k="${k}" style="--i:${i}">${TEL_LABEL[k]}</button>`).join("")}
         <button class="flag-f none" type="button" data-k="" style="--i:${TEL_KEYS.length}">no grounds</button>
       </div>` : sub.pendingLink ? `<div class="flag-row link-step">
-        <span class="flag-q">${TEL_LABEL[sub.flagKey]} is only impossible beside another filing — tap the corroborating row in the docket above.</span>
+        <span class="flag-q">${TEL_LABEL[sub.flagKey]} is only impossible beside another filing — tap a corroborating row whose own excuse does not clear it.</span>
       </div>` : ""}
       ${sub.pick ? `<div class="case-stamp ${sub.pick.toLowerCase()}" style="transform:rotate(${sub.stampRot}deg)">${sub.pick}</div>` : ""}
       ${sub.pick && !sub.correct && !sub.pendingFlag && !sub.pendingLink ? `<p class="case-cont">tap or press any key to continue</p>` : ""}
@@ -2870,7 +2871,7 @@ function renderCase() {
    it, night one still shows it, then it lives in the handbook only */
 function armNudge() {
   clearTimeout(nudgeTimer);
-  if (G.coldOpen || G.mode !== "week" || ![0, 2].includes(G.day)) return;
+  if (G.coldOpen || G.mode !== "week" || ![0, 2, 3].includes(G.day)) return;
   const sub = G.auditSubs[G.auditIdx];
   if (!sub || sub.pick || sub.armed || sub.nudged) return;
   nudgeTimer = setTimeout(() => {
@@ -2880,7 +2881,9 @@ function armNudge() {
       const h = $("auditHint");
       if (h) h.textContent = G.day === 0
         ? `Find rows sent from the same line. More stops should take longer — tap the trip that breaks it.`
-        : `Clear the explained express trip first. If every route then agrees, read SENT FROM against the story.`;
+        : G.day === 2
+          ? `Clear the explained express trip first. If every route then agrees, read SENT FROM against the story.`
+          : `Clear the explained express trip first. If every route then agrees, open its file (F) and match tonight's travel times.`;
     }
   }, NUDGE_MS);
 }
@@ -3259,7 +3262,9 @@ function paintAuditSummary() {
     ? `<p class="sum-proof">proof — ${explainEvidence(botSub, catchEv)}. Without ${botSub.filer}, that line is back in order.</p>`
     : catchEv && catchEv.type === "story-contradiction"
       ? `<p class="sum-proof">proof — ${explainEvidence(botSub, catchEv)}. The rows agreed; the story did not.</p>`
-      : "";
+      : catchEv && catchEv.type === "machine-repeat"
+        ? `<p class="sum-proof">proof — ${explainEvidence(botSub, catchEv)}. The rows agreed; the file did not.</p>`
+        : "";
   const tiles = G.auditSubs.map((x) => {
     const unmask = x.bot && !!x.pick;
     const walked = x.bot && x.pick === "HUMAN";
