@@ -8,6 +8,10 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 GAME_DIR="$ROOT_DIR/game-off"
 STANDALONE_DIR="$ROOT_DIR/dist/night-shift"
 ZIP_OUTPUT="$ROOT_DIR/dist/night-shift-itch.zip"
+# The standalone repo is a release artifact, but its public history is still
+# worth preserving. Fetch this canonical branch and parent each export to it;
+# override only if the game is forked or moved.
+STANDALONE_REMOTE="${NIGHT_SHIFT_STANDALONE_REMOTE:-https://github.com/udirobert/night-shift.git}"
 
 echo "=== 1. Verifying Game Logic & Determinism ==="
 node "$GAME_DIR/test-logic.mjs"
@@ -112,17 +116,35 @@ if [ -n "$GIT_KEEP" ]; then
   mv "$GIT_KEEP/git" "$STANDALONE_DIR/.git"
   rm -rf "$GIT_KEEP"
   cd "$STANDALONE_DIR"
-  git add -A
-  if ! git diff --cached --quiet; then
-    git commit -m "NIGHT SHIFT — GitHub Game Off 2026 submission"
-  else
-    echo "Standalone repo already up to date."
-  fi
 else
   cd "$STANDALONE_DIR"
   git init -b main
-  git add .
+fi
+
+# `dist/` is disposable, so the preserved export repository can disappear with
+# it. Whether restoring that repository or starting fresh, make the remote's
+# public main the parent of this snapshot when it exists. That keeps every
+# release push a fast-forward instead of accumulating unrelated artifact
+# histories that later demand a force-push.
+if git ls-remote --exit-code "$STANDALONE_REMOTE" refs/heads/main >/dev/null 2>&1; then
+  git fetch -q "$STANDALONE_REMOTE" main
+  if git rev-parse --verify --quiet HEAD >/dev/null 2>&1; then
+    if ! git merge-base --is-ancestor FETCH_HEAD HEAD 2>/dev/null; then
+      echo "Remote main is outside the local export history; parenting this snapshot to it."
+      git update-ref refs/heads/main FETCH_HEAD
+    fi
+  else
+    git update-ref refs/heads/main FETCH_HEAD
+  fi
+else
+  echo "No standalone remote main reachable; creating a fresh local export history."
+fi
+
+git add -A
+if ! git diff --cached --quiet; then
   git commit -m "NIGHT SHIFT — GitHub Game Off 2026 submission"
+else
+  echo "Standalone repo already up to date."
 fi
 
 echo ""
@@ -132,8 +154,7 @@ echo "   $STANDALONE_DIR"
 echo ""
 echo " Ready to push to GitHub:"
 echo "   cd $STANDALONE_DIR"
-echo "   git remote add origin https://github.com/<your-username>/night-shift.git"
-echo "   git push -u origin main"
+echo "   git push $STANDALONE_REMOTE main:main"
 echo ""
 echo " Ready to upload to itch.io:"
 echo "   $ZIP_OUTPUT"
