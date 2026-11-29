@@ -47,7 +47,7 @@ const OPTIONAL = new Set([
   "open-city", "open-mailbox", "open-door", "open-hall",
   "in-mara", "in-oko", "in-jun", "in-tess", "in-vale",
   "out-mara", "out-oko", "out-jun", "out-tess", "out-vale",
-  "end-collateral", "end-belong", "end-cut",
+  "end-collateral", "end-belong", "end-cut", "card-cold-guided",
 ].map((n) => `${n}.webp`));
 let optionalFound = 0;
 for (const n of OPTIONAL) {
@@ -68,7 +68,7 @@ for (const filer of ["mara", "oko", "jun", "tess", "vale"]) {
 }
 
 // 5: card vignettes the game can render (audit cases draw sub.card.id)
-for (const id of [...CARDS.map((c) => c.id), "cold-vale"]) {
+for (const id of [...CARDS.map((c) => c.id), "cold-vale", "cold-guided"]) {
   if (!existsSync(resolve(ART, `card-${id}.webp`))) bad(`card vignette card-${id}.webp missing`);
 }
 

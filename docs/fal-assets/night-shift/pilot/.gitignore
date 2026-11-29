@@ -1,0 +1,10 @@
+# Generated local run artifacts. The manifest is the source of truth; plans
+# and validation reports are reproducible, while raw/optimized candidate media
+# stays local until acceptance. Small provider result JSONs are provenance.
+dry-run-plan.json
+validation-report.json
+*/raw/*
+!*/raw/*.result.json
+*/optimized/
+qa-tmp/
+input-cache/

@@ -25,8 +25,9 @@ record a manifest next to the files.
 
 ## Game Off jam build (NIGHT SHIFT)
 
-- `generate-art.mjs`, `art-manifest.mjs`, `smoke-art.mjs` — card vignettes / key art via fal.ai MiniMax H3 → `game-off/art/`, manifest + size/style audit
-- `package-game-off.sh` — builds `dist/night-shift-itch.zip` (file://-safe, < 8MB)
+- `generate-art.mjs`, `art-manifest.mjs`, `smoke-art.mjs` — original card vignettes / key art via fal.ai MiniMax H3 → `game-off/art/`, manifest + size/style audit
+- `fal-run.mjs`, `fal-pilot-manifest.mjs`, `fal-validate.mjs`, `fal-vision-qa.mjs`, `fal-accept.mjs` — dry-run-first offline pilot pipeline for generated SFX, payoff portraits, and ambient loops; see `docs/FAL_ASSET_PIPELINE.md`
+- `package-game-off.sh` — builds `dist/night-shift-itch.zip` (file://-safe, < 12MB)
 - `rebuild-catch-gif.sh` — prepends the poster as frame 1 to a freshly captured catch GIF (itch browse grids render frame 1 as a static still)
 - `audio-lab.html` — dev-only audition/download page for the procedural score's WAV renders
 
