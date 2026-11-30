@@ -49,6 +49,14 @@ Game Off 2026 entry. This doc is the shippable source for the itch page and
 the trailer. Copy sections verbatim; capture instructions at the bottom are
 for whoever has the game open in a browser (record locally, upload to itch).
 
+**Jam status — submitted.** NIGHT SHIFT is entered in Game Off 2026 at
+<https://itch.io/jam/game-off-2026/rate/5466530>, with the public source
+repository linked as <https://github.com/udirobert/night-shift>. The jam
+submission discloses AI use across code, art/graphics/animation, sound,
+writing, design, and testing, with the extent marked "A lot — AI played a
+major role." Submission deadline: December 1, 2026 at 13:37 PST (21:37 UTC);
+voting ends January 1, 2027 at 13:37 PST.
+
 ## Page title + tagline
 
 **NIGHT SHIFT** — *One filing on the docket isn't human. People are odd —
